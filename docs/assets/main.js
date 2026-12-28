@@ -72,7 +72,7 @@
   var m=document.getElementById('map');
   if(m&&window.L&&window.TECTORA_AREAS){
     var map=L.map(m,{scrollWheelZoom:false});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
     var focus=m.dataset.focus||'';
     var layer=L.geoJSON(window.TECTORA_AREAS,{
       filter:function(f){return f.properties.zone==='coverage'||f.properties.name===focus;},

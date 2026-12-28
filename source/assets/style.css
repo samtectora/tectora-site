@@ -315,3 +315,4 @@ footer.site a{overflow-wrap:anywhere}
 @media (max-width:480px){.foot-grid{grid-template-columns:1fr}}
 .check input{width:20px;height:20px;padding:0;flex:none;margin-top:.15em;accent-color:var(--accent)}
 @media (max-width:980px){nav.main{position:absolute;inset:74px 0 auto 0;height:calc(100dvh - 74px)}.drop{background:none}}
+.leaflet-tile-pane{filter:grayscale(.85) opacity(.75)}

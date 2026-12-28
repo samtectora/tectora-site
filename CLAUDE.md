@@ -62,7 +62,7 @@ Old Squarespace default records were already deleted. Expect a few hours of cach
 - The quote form pre-selects the service from `?service=` and accepts up to 3 photo or PDF files.
 
 ## Features in place
-Eight category pages, 66 service pages, four who-we-help pages and the AI page; coverage map (Leaflet via cdnjs, CARTO tiles; the `coverage` shape in `areas.js` is the red outline, and an area page highlights its own council area); postcode checker (`coverage.js`); 46 area pages; home energy check; price guide; FAQ and business schema; mobile call bar; privacy, terms and 404 pages. A service slug must be unique, and its `old` field lists former addresses to redirect.
+Eight category pages, 66 service pages, four who-we-help pages and the AI page; coverage map (Leaflet via cdnjs, OpenStreetMap tiles, since CARTO now needs an API key; the `coverage` shape in `areas.js` is the red outline, and an area page highlights its own council area); postcode checker (`coverage.js`); 46 area pages; home energy check; price guide; FAQ and business schema; mobile call bar; privacy, terms and 404 pages. A service slug must be unique, and its `old` field lists former addresses to redirect.
 
 Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "T" mark). Colours: `--brand #17241c`, `--brand-2 #275a3c`, `--accent #2a6542`, `--slate #526271`, `--mint #8cc7a1`. Map lines stay red (#d62828) at Sam's request. The source logo is a JPG with small flaws (a smudge on the T in PROJECTS, a faded top on the S). Swap it if Sam supplies a clean SVG.
 
