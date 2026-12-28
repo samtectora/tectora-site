@@ -58,6 +58,7 @@ Old Squarespace default records were already deleted. Expect a few hours of cach
 
 ## Forms
 - The quote form (`quote.html`), trade-partner form (`partners.html`), and the AI call and waiting-list forms (`services/ai-for-builders.html`) post to **FormSubmit** (`https://formsubmit.co/info@tectoraprojects.co.uk`). It's free, emails each submission with any attachments, uses the `_honey` honeypot, and redirects to `/thank-you.html`.
+- `main.js` sends forms in the background through FormSubmit's `/ajax/` address. If that fails or takes over 20 seconds, the visitor keeps what they typed and gets WhatsApp and email buttons with it filled in. FormSubmit returned a 500 error on 28 December 2026.
 - **The first real submission triggers an activation email to info@. Sam must click it**, or no enquiries arrive.
 - The quote form pre-selects the service from `?service=` and accepts up to 3 photo or PDF files.
 

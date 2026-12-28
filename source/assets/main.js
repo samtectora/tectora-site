@@ -83,6 +83,27 @@
     map.fitBounds(target.getBounds(),{padding:[20,20]});
   }
 
+  // Enquiry forms: send in the background. If the form service fails, keep what was typed and offer email or WhatsApp.
+  if(!document.body.hasAttribute('data-draft')&&window.fetch&&window.FormData){document.querySelectorAll('form[action*="formsubmit.co"]').forEach(function(f){
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(f.dataset.busy){return;}
+      var btn=f.querySelector('button[type=submit]'),label=btn.textContent,note=f.querySelector('.form-note'),ctl=window.AbortController?new AbortController():null;
+      if(!note){note=document.createElement('div');note.className='form-note';note.setAttribute('role','status');f.appendChild(note);}
+      f.dataset.busy='1';btn.disabled=true;btn.textContent='Sending';note.textContent='';
+      var timer=setTimeout(function(){if(ctl){ctl.abort();}},20000);
+      fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',body:new FormData(f),headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined})
+        .then(function(r){if(!r.ok){throw 0;}return r.json();})
+        .then(function(d){if(String(d.success)!=='true'){throw 0;}location.href=f.querySelector('[name=_next]').value;})
+        .catch(function(){
+          var lines=[];
+          new FormData(f).forEach(function(v,k){if(typeof v==='string'&&v&&k.charAt(0)!=='_'&&k!=='consent'){lines.push(k.replace(/_/g,' ')+': '+v);}});
+          var text=encodeURIComponent(lines.join('\n')),subject=encodeURIComponent(f.querySelector('[name=_subject]').value);
+          note.innerHTML='<b>Sorry, the form didn\'t send.</b> Your details are still here. Please send them another way and add any photos there:<span class="btn-row"><a class="btn btn-dark btn-sm" href="https://wa.me/447414554188?text='+text+'">Send by WhatsApp</a><a class="btn btn-line btn-sm" href="mailto:info@tectoraprojects.co.uk?subject='+subject+'&body='+text+'">Send by email</a></span>Or call <a href="tel:+447414554188">07414 554188</a>.';
+        })
+        .then(function(){clearTimeout(timer);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
+    });});}
+
   // Draft preview only: forms are not sent
   if(document.body.hasAttribute('data-draft')){document.querySelectorAll('form[action]').forEach(function(f){f.addEventListener('submit',function(e){
     e.preventDefault();var n=f.querySelector('.draft-note')||f.appendChild(document.createElement('p'));n.className='draft-note';n.textContent='This is a draft, so nothing was sent. On the live site this goes to info@tectoraprojects.co.uk.';});});}
