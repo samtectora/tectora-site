@@ -67,9 +67,9 @@ Eight category pages, 66 service pages, four who-we-help pages and the AI page; 
 Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "T" mark). Colours: `--brand #17241c`, `--brand-2 #275a3c`, `--accent #2a6542`, `--slate #526271`, `--mint #8cc7a1`. Map lines stay red (#d62828) at Sam's request. The source logo is a JPG with small flaws (a smudge on the T in PROJECTS, a faded top on the S). Swap it if Sam supplies a clean SVG.
 
 ## Outstanding items (Sam to supply, or to do)
-- Company number, registered office, ICO number, waste carrier number and insurance details (all `[ ... ]` in `SITE`)
+- Registered office (Sam to confirm it can be public; UK company websites must show it), ICO number, waste carrier number and insurance details (all `[ ... ]` in `SITE`)
 - Photos of his work, a profile photo of Sam, and real reviews with their links (Google, Checkatrade, MyBuilder)
-- Social accounts (Instagram, Facebook and LinkedIn URLs are guessed as `tectoraprojects`)
+- Instagram and LinkedIn links (Facebook is set)
 - Check guide prices against 3–5 local competitors; Sam to proof-read the About biography
 - Booking calendar embed (`booking_url` in `SITE`, used on the AI page); Cloudflare Web Analytics snippet (placeholder comment in `<head>`)
 - UK IPO trademark search for "Tectora" (never done)

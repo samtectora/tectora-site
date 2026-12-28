@@ -18,7 +18,7 @@ OUT = os.path.join(HERE, "..", "draft" if DRAFT else "docs")
 SITE = dict(
     name="Tectora Projects",
     legal_name="Tectora Ltd",
-    company_no="[company number]",
+    company_no="17618597",
     reg_office="[registered office address]",
     phone="07414 554188", phone_intl="+447414554188", wa="447414554188",
     email="info@tectoraprojects.co.uk",
