@@ -86,6 +86,8 @@
   // Enquiry forms: send in the background. If the form service fails, keep what was typed and offer email or WhatsApp.
   if(!document.body.hasAttribute('data-draft')&&window.fetch&&window.FormData){document.querySelectorAll('form[action*="formsubmit.co"]').forEach(function(f){
     f.addEventListener('submit',function(e){
+      // Photos only travel with a normal form post, so let the browser send those itself
+      if([].some.call(f.querySelectorAll('input[type=file]'),function(i){return i.files.length;})){return;}
       e.preventDefault();
       if(f.dataset.busy){return;}
       var btn=f.querySelector('button[type=submit]'),label=btn.textContent,note=f.querySelector('.form-note'),ctl=window.AbortController?new AbortController():null;
