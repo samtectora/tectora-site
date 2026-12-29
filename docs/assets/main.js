@@ -83,32 +83,20 @@
     map.fitBounds(target.getBounds(),{padding:[20,20]});
   }
 
-  // Enquiry forms: send in the background. If the form service fails, keep what was typed and offer email or WhatsApp.
+  // Enquiry forms: send in the background and keep what was typed if it fails.
   if(!document.body.hasAttribute('data-draft')&&window.fetch&&window.FormData){document.querySelectorAll('form[action*="formsubmit.co"]').forEach(function(f){
     f.addEventListener('submit',function(e){
-      var files=[].some.call(f.querySelectorAll('input[type=file]'),function(i){return i.files.length;});
       e.preventDefault();
       if(f.dataset.busy){return;}
       var btn=f.querySelector('button[type=submit]'),label=btn.textContent,note=f.querySelector('.form-note'),ctl=window.AbortController?new AbortController():null;
       if(!note){note=document.createElement('div');note.className='form-note';note.setAttribute('role','status');f.appendChild(note);}
-      f.dataset.busy='1';btn.disabled=true;btn.textContent=files?'Sending your photos':'Sending';note.textContent='';
-      // Offer WhatsApp and email while still trying, then again if the form fails
-      var offer=function(msg){
-        var lines=[];
-        new FormData(f).forEach(function(v,k){if(typeof v==='string'&&v&&k.charAt(0)!=='_'&&k!=='consent'){lines.push(k.replace(/_/g,' ')+': '+v);}});
-        var text=encodeURIComponent(lines.join('\n')),subject=encodeURIComponent(f.querySelector('[name=_subject]').value);
-        note.innerHTML=msg+' '+(files?'and attach your photos':'and add any photos')+' there:<span class="btn-row"><a class="btn btn-dark btn-sm" href="https://wa.me/447414554188?text='+text+'">Send by WhatsApp</a><a class="btn btn-line btn-sm" href="mailto:info@tectoraprojects.co.uk?subject='+subject+'&body='+text+'">Send by email</a></span>Or call <a href="tel:+447414554188">07414 554188</a>.';
-      };
-      var slow=setTimeout(function(){offer('<b>This is taking longer than usual.</b> We\'re still sending it, and it may already have reached us. You can wait, or to be sure, send your details another way');},10000);
-      var timer=setTimeout(function(){if(ctl){ctl.abort();}},files?60000:20000);
+      f.dataset.busy='1';btn.disabled=true;btn.textContent='Sending\u2026';note.textContent='';
+      var timer=setTimeout(function(){if(ctl){ctl.abort();}},60000);
       fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',body:new FormData(f),headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined})
         .then(function(r){if(!r.ok){throw 'refused';}return r.json();})
         .then(function(d){if(String(d.success)!=='true'){throw 'refused';}location.href=f.querySelector('[name=_next]').value;})
-        .catch(function(why){
-          // FormSubmit can deliver an enquiry without ever answering, so only say it failed when it was refused
-          offer(why==='refused'?'<b>Sorry, the form didn\'t send.</b> Your details are still here. Please send them another way':'<b>We couldn\'t confirm that your form arrived.</b> It may have reached us, so there\'s no need to press send again. To be sure, send your details another way');
-        })
-        .then(function(){clearTimeout(timer);clearTimeout(slow);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
+        .catch(function(){note.innerHTML='Sorry, something went wrong at our end. Please try again, or call us on <a href="tel:+447414554188">07414 554188</a>.';})
+        .then(function(){clearTimeout(timer);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
     });});}
 
   // Draft preview only: forms are not sent

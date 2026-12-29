@@ -469,7 +469,6 @@ def quote_page():
 {select("contact","Best way to contact you",["Phone call","WhatsApp","Email"],"contact_pref")}
 {consent("consent","I agree to Tectora Projects using these details to respond to my enquiry.")}
 <button class="btn btn-primary" type="submit">Send my enquiry</button>
-<p class="note" style="margin:14px 0 0">If the form doesn't send, <a href="https://wa.me/{SITE["wa"]}">WhatsApp us</a> or email <a href="mailto:{SITE["email"]}">{SITE["email"]}</a>.</p>
 </form>
 <aside><div class="card"><h3>Prefer to talk?</h3><p><a class="btn btn-dark wide" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></p><p><a class="btn btn-line wide" href="https://wa.me/{SITE["wa"]}">WhatsApp us</a></p><p class="note">Or email <a href="mailto:{SITE["email"]}">{SITE["email"]}</a></p></div>
 <div class="card" style="margin-top:20px"><h3>What happens next</h3><ol class="plain"><li>We read your enquiry and look at any photos</li><li>We call or message with questions</li><li>We visit, or review it remotely</li><li>You get a written quote</li></ol></div></aside>
