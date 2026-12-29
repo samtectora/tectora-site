@@ -31,6 +31,7 @@ SITE = dict(
     instagram="[Instagram page link]",
     linkedin="[LinkedIn page link]",
     booking_url="[booking calendar link]",
+    form_id="ewk4bbcio1x",   # public by design: it only lets a form send enquiries to us
 )
 SHOW_PROJECTS = False      # set True once real project photos are added to the Projects page
 SHOW_REVIEWS = False       # set True once real reviews are added to the Reviews page
@@ -287,9 +288,10 @@ def faq_html(items):
 def faq_schema(items):
     return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q, a in items]}
 
+if not DRAFT and not known("form_id"): raise SystemExit("Set form_id in SITE first, or no enquiry will arrive.")
 def form_open(name, subject):
-    return f'''<form class="form-card" name="{name}" method="POST" action="https://formsubmit.co/{SITE["email"]}" enctype="multipart/form-data">
-<input type="hidden" name="_subject" value="{subject}"><input type="hidden" name="_next" value="{SITE["url"]}/thank-you.html"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">'''
+    return f'''<form class="form-card" name="{name}" method="POST" action="https://forminit.com/f/{E(SITE["form_id"])}" enctype="multipart/form-data">
+<input type="hidden" name="_subject" value="{subject}"><input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true"><noscript><p>This form needs JavaScript. Please email <a href="mailto:{SITE["email"]}">{SITE["email"]}</a> or call {SITE["phone"]}.</p></noscript>'''
 def field(i, label, extra='type="text"', req=True, name=None):
     return f'<div class="field"><label for="{i}">{label}</label><input id="{i}" name="{name or i}" {extra}{" required" if req else ""}></div>'
 def select(i, label, opts, name=None):
@@ -465,7 +467,7 @@ def quote_page():
 <div class="row">{select("who","I am a",["Homeowner","Landlord","Letting or estate agent","Builder or tradesperson","Small business","Other"],"client_type")}{select("ptype","Property type",["House","Flat","HMO or several lets","Commercial","New build or plot","Not applicable"],"property_type")}</div>
 <div class="row">{select("budget","Rough budget",["Not sure yet","Under £500","£500 to £2,000","£2,000 to £10,000","£10,000 to £50,000","Over £50,000"])}{select("when","When would you like to start?",["As soon as possible","Within a month","1 to 3 months","Just planning ahead"],"timescale")}</div>
 <div class="field"><label for="details">Project details</label><textarea id="details" name="details" rows="6" required placeholder="What needs doing, sizes, deadlines and anything we should know"></textarea></div>
-<fieldset class="field files"><legend>Photos or drawings (optional, up to 3 files, 8 MB in total)</legend>{files}</fieldset>
+<fieldset class="field files"><legend>Photos or drawings (optional, up to 3 files, 20 MB in total)</legend>{files}</fieldset>
 {select("contact","Best way to contact you",["Phone call","WhatsApp","Email"],"contact_pref")}
 {consent("consent","I agree to Tectora Projects using these details to respond to my enquiry.")}
 <button class="btn btn-primary" type="submit">Send my enquiry</button>
@@ -562,7 +564,7 @@ def legal():
 <h2>Who we are</h2><p>{who} Contact: <a href="mailto:{SITE["email"]}">{SITE["email"]}</a>.</p>
 <h2>What we collect</h2><p>We collect the details you type into our forms. For quotes, that means your name, contact details, postcode, project information and any files you upload. For AI setup calls and the waiting list, it means your name, contact details, trade, business size and what you'd like help with. Trade partners also give us details of their accreditations and insurance.</p>
 <h2>Why we use it</h2><p>We use enquiry and call details to reply, prepare quotes and carry out work you ask for. Our lawful basis is taking steps at your request before a contract, and our legitimate interest in running the business.</p><p>If you join the AI waiting list, we use your email address to tell you about that service. Our lawful basis is your consent, and you can withdraw it at any time by emailing us. We don't sell your data.</p>
-<h2>Who we share it with</h2><p>Our website host (GitHub Pages), our form delivery service (FormSubmit), our email provider (Google Workspace) and, where your project needs it, subcontractors and specialists working on it. Some of these providers may process data outside the UK under appropriate safeguards.</p>
+<h2>Who we share it with</h2><p>Our website host (GitHub Pages), our form delivery service (Forminit, which stores enquiries and any files you upload), our email provider (Google Workspace) and, where your project needs it, subcontractors and specialists working on it. Some of these providers may process data outside the UK under appropriate safeguards.</p>
 <h2>How long we keep it</h2><p>Enquiries that don't go ahead are deleted within 12 months. Waiting list details are deleted when you ask, or after 12 months if we haven't worked together. Records of completed work are kept for up to 7 years for legal, tax and insurance purposes.</p>
 <h2>If we set up AI in your business</h2><p>We work inside accounts you own. Before we start, a separate written agreement sets out what data we can see, why, and when our access ends.</p>
 <h2>Cookies and maps</h2><p>This website doesn't use advertising or tracking cookies. Pages with a map load it from Cloudflare and OpenStreetMap, which receive your IP address in order to send it.</p>

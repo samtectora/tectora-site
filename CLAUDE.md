@@ -58,9 +58,10 @@ Key settings at the top of build.py:
 Old Squarespace default records were already deleted. Expect a few hours of caching after DNS changes. Sam's own computer cached Squarespace's "Coming Soon" page last time; test on mobile data.
 
 ## Forms
-- The quote form (`quote.html`), trade-partner form (`partners.html`), and the AI call and waiting-list forms (`services/ai-for-builders.html`) post to **FormSubmit** (`https://formsubmit.co/info@tectoraprojects.co.uk`). It's free, emails each submission with any attachments, uses the `_honey` honeypot, and redirects to `/thank-you.html`.
-- `main.js` sends forms in the background through FormSubmit's `/ajax/` address and waits up to 60 seconds. If that fails, the visitor keeps what they typed and sees a short apology with the phone number. Sam doesn't want wording that doubts whether an enquiry arrived, or that pushes people to WhatsApp or email. FormSubmit is unreliable (it sometimes delivers without answering), so the `forminit` branch holds the replacement, waiting for Sam's Forminit form ID.
-- FormSubmit is activated for info@, and test emails arrived with their photos on 29 December 2026. They landed in spam, so info@ needs a Gmail filter for `formsubmit.co` set to never send to spam.
+- The quote form (`quote.html`), trade-partner form (`partners.html`), and the AI call and waiting-list forms (`services/ai-for-builders.html`) all send to one **Forminit** form (`https://forminit.com/f/<form_id>`), and the `enquiry` field says which form it was. Free plan: 250 enquiries a month, 25 MB of files each, 100 MB stored in total. Every enquiry is also saved in Sam's Forminit account. It replaced FormSubmit, which kept failing in December 2026.
+- `form_id` in `SITE` is meant to be public. The public build stops if it is missing.
+- `main.js` renames fields to Forminit's `fi-<type>-<name>` format, retries once if there's no answer, and opens `/thank-you.html` only when Forminit confirms the enquiry. Otherwise the visitor keeps what they typed and sees a short apology with the phone number. Sam doesn't want wording that doubts whether an enquiry arrived, or that pushes people to WhatsApp or email.
+- The Forminit form must be in Public mode, with a published workflow step that emails info@. Its emails come from `notifications@forminit-mail.com`.
 - The quote form pre-selects the service from `?service=` and accepts up to 3 photo or PDF files.
 
 ## Features in place
