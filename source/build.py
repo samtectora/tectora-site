@@ -7,7 +7,7 @@ Words, services and prices are in content.py. Settings, FAQs and page layouts ar
 """
 import html, json, os, shutil, sys
 from urllib.parse import quote
-from content import CATS, FEES, OLD_CATS, REFER_OUT, AUDIENCES, AI_JOBS, AI_STEPS, AI_RULES, AI_FAQ
+from content import CATS, FEES, OLD_CATS, REFER_OUT, AUDIENCES, REMOVED, AI_JOBS, AI_STEPS, AI_RULES, AI_FAQ
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DRAFT = "--draft" in sys.argv
@@ -350,7 +350,7 @@ def services():
         elif c["slug"] == "builder-support":
             extra = '<section class="section alt"><div class="wrap split-even"><div><h2>Prefer to do it yourself, faster?</h2><p class="lead">We can also set up AI assistants in your own accounts to draft quotes, replies and paperwork for you to approve.</p></div><div class="btn-row"><a class="btn btn-dark" href="{R}services/ai-for-builders.html">See AI for builders</a></div></div></section>'
         elif c["slug"] == "cad":
-            extra = f'<section class="section alt"><div class="wrap split-even"><div><h2>Try one small task first</h2><p class="lead">Send a drawing or mark-up and we\'ll give you a fixed price for the first task, so you can check the quality before sending more.</p><a class="btn btn-primary" href="{quote_link("{R}","Rail and civils CAD")}">Send a task</a></div>{ph("Two or three sample CAD drawings with client details removed. Check you have permission to show them.","ph-img")}</div></section>'
+            extra = f'<section class="section alt"><div class="wrap split-even"><div><h2>Need a drawing that isn\'t listed?</h2><p class="lead">Tell us what it\'s for and send whatever you have, even a photo of a sketch. If we can draw it, we\'ll give you a price. If it needs another specialist, we\'ll say so.</p><a class="btn btn-primary" href="{quote_link("{R}","Something else")}">Ask about a drawing</a></div><div><h3>What to send us</h3><ul class="tick"><li>Photos of the space, one from each corner</li><li>Wall lengths, ceiling height, doors and windows</li><li>Any old plans, sketches or estate agent floor plans</li><li>What you want to change, and when you need it</li></ul></div></div><div class="wrap">{ph("Two or three sample CAD drawings, such as pages from your own house.")}</div></section>'
         page(f'services/{c["slug"]}.html', c["title"], c["short"],
              hero(c["title"], c["intro"], crumbs(("Services","services/index.html"),(c["title"],"")), f'<div class="btn-row"><a class="btn btn-primary" href="{{R}}quote.html">Get a free quote</a></div>') +
              f'<section class="section"><div class="wrap">{group_html(c)}<p class="note">Guide prices are typical starting points. You get a written quote before any work starts.</p></div></section>' + extra + cta_band(),
@@ -426,7 +426,7 @@ def ai_page():
     page(f'services/{c["slug"]}.html', c["title"], "AI assistants for sole traders and small builders, set up in your own accounts to draft quotes, replies and invoices. Book a free 15-minute call.", body, c["slug"], schema=faq_schema(AI_FAQ))
 
 def audiences():
-    page("for/index.html","Who we help","Tectora Projects services for homeowners, landlords and agents, builders and trades, and design and engineering firms.",
+    page("for/index.html","Who we help","Tectora Projects services for homeowners, landlords and agents, builders and trades, and small businesses.",
          hero("Who we help","Choose the one that sounds like you to see the services that fit.",crumbs(("Who we help",""))) + f'<section class="section"><div class="wrap"><div class="grid g4">{aud_cards()}</div></div></section>' + cta_band(), "for")
     for x in AUDIENCES:
         g = "".join(f'<div class="sgroup"><div><h2>{E(t)}</h2></div><div class="srows">{"".join(map(service_row, sl))}</div></div>' for t, sl in x["groups"])
@@ -462,7 +462,7 @@ def quote_page():
 <div class="field"><label for="service">Service</label><select id="service" name="service" required><option value="">Choose a service</option>{opts}<option value="Something else">Something else, or not sure</option></select></div>
 <div class="row">{field("name","Your name",'type="text" autocomplete="name"')}{field("phone","Phone",'type="tel" autocomplete="tel"')}</div>
 <div class="row">{field("email","Email",'type="email" autocomplete="email"')}<div class="field"><label for="postcode-field">Postcode of the job</label><input id="postcode-field" name="postcode" autocomplete="postal-code"><div class="hint">Not needed for remote services.</div></div></div>
-<div class="row">{select("who","I am a",["Homeowner","Landlord","Letting or estate agent","Builder or tradesperson","Design or engineering firm","Other business"],"client_type")}{select("ptype","Property type",["House","Flat","HMO or several lets","Commercial","New build or plot","Not applicable"],"property_type")}</div>
+<div class="row">{select("who","I am a",["Homeowner","Landlord","Letting or estate agent","Builder or tradesperson","Small business","Other"],"client_type")}{select("ptype","Property type",["House","Flat","HMO or several lets","Commercial","New build or plot","Not applicable"],"property_type")}</div>
 <div class="row">{select("budget","Rough budget",["Not sure yet","Under £500","£500 to £2,000","£2,000 to £10,000","£10,000 to £50,000","Over £50,000"])}{select("when","When would you like to start?",["As soon as possible","Within a month","1 to 3 months","Just planning ahead"],"timescale")}</div>
 <div class="field"><label for="details">Project details</label><textarea id="details" name="details" rows="6" required placeholder="What needs doing, sizes, deadlines and anything we should know"></textarea></div>
 <fieldset class="field files"><legend>Photos or drawings (optional, up to 3 files, 8 MB in total)</legend>{files}</fieldset>
@@ -584,6 +584,7 @@ def build():
     if not DRAFT:
         for c, i in ITEMS.values():
             for o in i["old"]: redirect(f"services/{o}.html", item_url(i["slug"]))
+        for o, new in REMOVED.items(): redirect(o, new)
         for o, new in OLD_CATS.items(): redirect(f"services/{o}.html", new)
         for o in ("projects.html", "reviews.html"): redirect(o, "about.html")
         redirect("news.html", "faq.html")

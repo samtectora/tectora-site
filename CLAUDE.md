@@ -5,7 +5,8 @@ Read this first. It covers everything needed to keep building and deploying the 
 ## The business
 - **Tectora Projects** is the trading name of **Tectora Ltd** (UK). Owner and director: Sam Heanon, a CAD technician with an HNC in Civil Engineering and six years on rail and tunnelling infrastructure projects.
 - Services, in eight categories: home energy upgrades (the priority), EPCs and landlord services, design and planning (with interiors and new homes), project management, CAD, estimating and builder support, AI for builders, and practical works (kept less prominent).
-- Four "Who we help" pages pick services from those categories for homeowners, landlords and agents, builders and trades, and design and engineering firms.
+- Four "Who we help" pages pick services from those categories for homeowners, landlords and agents, builders and trades, and small businesses.
+- **No freelance CAD on this site** (Sam, December 2026). It only sells services Tectora produces for its own clients. Never offer CAD support, overflow or contract drafting to engineering or design firms here.
 - Never claim an accreditation (EPC, retrofit assessor, retrofit coordinator, TrustMark, MCS) until it is held.
 - Area wording (approved): **"West London based, working across London and beyond."** Never state or imply anything more exact (no town, no circle on the map, no distances). Remote services are UK-wide.
 - Contact: 07414 554188 (+447414554188, WhatsApp too), info@tectoraprojects.co.uk
@@ -29,7 +30,7 @@ docs/                GENERATED website. Never edit by hand; GitHub Pages serves 
 
 ## Making a change
 1. Edit `source/content.py` for services and prices, `source/build.py` for settings and pages, or a file in `source/assets/`.
-2. Run `python3 source/build.py`. This rebuilds `docs/` (136 pages, instant redirects from old addresses, plus sitemap.xml, robots.txt, CNAME and .nojekyll).
+2. Run `python3 source/build.py`. This rebuilds `docs/` (148 pages, instant redirects from old addresses, plus sitemap.xml, robots.txt, CNAME and .nojekyll).
 3. Check it locally if possible (Playwright screenshots of index.html and one changed page).
 4. Commit and push to `main`. GitHub Pages republishes within a minute or two.
 
@@ -63,7 +64,7 @@ Old Squarespace default records were already deleted. Expect a few hours of cach
 - The quote form pre-selects the service from `?service=` and accepts up to 3 photo or PDF files.
 
 ## Features in place
-Eight category pages, 66 service pages, four who-we-help pages and the AI page; coverage map (Leaflet via cdnjs, OpenStreetMap tiles, since CARTO now needs an API key; the `coverage` shape in `areas.js` is the red outline, and an area page highlights its own council area); postcode checker (`coverage.js`); 46 area pages; home energy check; price guide; FAQ and business schema; mobile call bar; privacy, terms and 404 pages. A service slug must be unique, and its `old` field lists former addresses to redirect.
+Eight category pages, 78 service pages, four who-we-help pages and the AI page; coverage map (Leaflet via cdnjs, OpenStreetMap tiles, since CARTO now needs an API key; the `coverage` shape in `areas.js` is the red outline, and an area page highlights its own council area); postcode checker (`coverage.js`); 46 area pages; home energy check; price guide; FAQ and business schema; mobile call bar; privacy, terms and 404 pages. A service slug must be unique, and its `old` field lists former addresses to redirect.
 
 Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "T" mark). Colours: `--brand #17241c`, `--brand-2 #275a3c`, `--accent #2a6542`, `--slate #526271`, `--mint #8cc7a1`. Map lines stay red (#d62828) at Sam's request. The source logo is a JPG with small flaws (a smudge on the T in PROJECTS, a faded top on the S). Swap it if Sam supplies a clean SVG.
 
