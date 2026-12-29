@@ -58,10 +58,10 @@ Key settings at the top of build.py:
 Old Squarespace default records were already deleted. Expect a few hours of caching after DNS changes. Sam's own computer cached Squarespace's "Coming Soon" page last time; test on mobile data.
 
 ## Forms
-- The quote form (`quote.html`), trade-partner form (`partners.html`), and the AI call and waiting-list forms (`services/ai-for-builders.html`) post to **FormSubmit** (`https://formsubmit.co/info@tectoraprojects.co.uk`). It's free, emails each submission with any attachments, uses the `_honey` honeypot, and redirects to `/thank-you.html`.
-- `main.js` sends forms in the background through FormSubmit's `/ajax/` address. If that fails or takes over 20 seconds, the visitor keeps what they typed and gets WhatsApp and email buttons with it filled in. Forms with files attached use a normal post, because FormSubmit doesn't document files over `/ajax/`. FormSubmit returned a 500 error on 28 December 2026.
-- **The first real submission triggers an activation email to info@. Sam must click it**, or no enquiries arrive.
-- The quote form pre-selects the service from `?service=` and accepts up to 3 photo or PDF files.
+- The quote form (`quote.html`), trade-partner form (`partners.html`), and the AI call and waiting-list forms (`services/ai-for-builders.html`) send to **Web3Forms** (`https://api.web3forms.com/submit`), which emails info@. Free plan: 250 enquiries a month, no file attachments. It replaced FormSubmit, which kept failing in December 2026.
+- `form_key` in `SITE` is the Web3Forms access key. It is meant to be public. The public build stops if it is missing.
+- `main.js` sends forms in the background, then opens `/thank-you.html`. If that fails or takes over 20 seconds, the visitor keeps what they typed and gets WhatsApp and email buttons with it filled in.
+- The quote form pre-selects the service from `?service=`. Visitors send photos by WhatsApp or email from the thank-you page.
 
 ## Features in place
 Eight category pages, 78 service pages, four who-we-help pages and the AI page; coverage map (Leaflet via cdnjs, OpenStreetMap tiles, since CARTO now needs an API key; the `coverage` shape in `areas.js` is the red outline, and an area page highlights its own council area); postcode checker (`coverage.js`); 46 area pages; home energy check; price guide; FAQ and business schema; mobile call bar; privacy, terms and 404 pages. A service slug must be unique, and its `old` field lists former addresses to redirect.

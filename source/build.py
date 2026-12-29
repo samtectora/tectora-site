@@ -31,6 +31,7 @@ SITE = dict(
     instagram="[Instagram page link]",
     linkedin="[LinkedIn page link]",
     booking_url="[booking calendar link]",
+    form_key="[Web3Forms access key]",   # public by design: it only lets a form email info@
 )
 SHOW_PROJECTS = False      # set True once real project photos are added to the Projects page
 SHOW_REVIEWS = False       # set True once real reviews are added to the Reviews page
@@ -287,9 +288,10 @@ def faq_html(items):
 def faq_schema(items):
     return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q, a in items]}
 
+if not DRAFT and not known("form_key"): raise SystemExit("Set form_key in SITE first, or no enquiry will arrive.")
 def form_open(name, subject):
-    return f'''<form class="form-card" name="{name}" method="POST" action="https://formsubmit.co/{SITE["email"]}" enctype="multipart/form-data">
-<input type="hidden" name="_subject" value="{subject}"><input type="hidden" name="_next" value="{SITE["url"]}/thank-you.html"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">'''
+    return f'''<form class="form-card" name="{name}" method="POST" action="https://api.web3forms.com/submit">
+<input type="hidden" name="access_key" value="{E(SITE["form_key"])}"><input type="hidden" name="subject" value="{subject}"><input type="hidden" name="from_name" value="Tectora Projects website"><input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">'''
 def field(i, label, extra='type="text"', req=True, name=None):
     return f'<div class="field"><label for="{i}">{label}</label><input id="{i}" name="{name or i}" {extra}{" required" if req else ""}></div>'
 def select(i, label, opts, name=None):
@@ -455,7 +457,6 @@ def areas():
 
 def quote_page():
     opts = "".join(f'<optgroup label="{E(c["title"])}">' + "".join(f'<option value="{E(i["name"])}">{E(i["name"])}</option>' for i in c["items"]) + '</optgroup>' for c in CATS)
-    files = "".join(f'<input type="file" id="file{n}" name="file{n}" accept="image/*,.pdf" aria-label="File {n}">' for n in (1,2,3))
     body = hero("Request a free quote","Tell us about your project. Photos and drawings help us give a more accurate price.",crumbs(("Quote",""))) + f'''
 <section class="section"><div class="wrap quote-grid">
 {form_open("quote","New quote request - Tectora Projects website")}
@@ -465,7 +466,7 @@ def quote_page():
 <div class="row">{select("who","I am a",["Homeowner","Landlord","Letting or estate agent","Builder or tradesperson","Small business","Other"],"client_type")}{select("ptype","Property type",["House","Flat","HMO or several lets","Commercial","New build or plot","Not applicable"],"property_type")}</div>
 <div class="row">{select("budget","Rough budget",["Not sure yet","Under £500","£500 to £2,000","£2,000 to £10,000","£10,000 to £50,000","Over £50,000"])}{select("when","When would you like to start?",["As soon as possible","Within a month","1 to 3 months","Just planning ahead"],"timescale")}</div>
 <div class="field"><label for="details">Project details</label><textarea id="details" name="details" rows="6" required placeholder="What needs doing, sizes, deadlines and anything we should know"></textarea></div>
-<fieldset class="field files"><legend>Photos or drawings (optional, up to 3 files, 8 MB in total)</legend>{files}</fieldset>
+<p class="note">Got photos or drawings? Send this form first, then add them by WhatsApp or email on the next page.</p>
 {select("contact","Best way to contact you",["Phone call","WhatsApp","Email"],"contact_pref")}
 {consent("consent","I agree to Tectora Projects using these details to respond to my enquiry.")}
 <button class="btn btn-primary" type="submit">Send my enquiry</button>
@@ -475,7 +476,7 @@ def quote_page():
 <div class="card" style="margin-top:20px"><h3>What happens next</h3><ol class="plain"><li>We read your enquiry and look at any photos</li><li>We call or message with questions</li><li>We visit, or review it remotely</li><li>You get a written quote</li></ol></div></aside>
 </div></section>'''
     page("quote.html","Request a quote","Request a free written quote for energy upgrades, design, CAD, estimating or project management.", body)
-    page("thank-you.html","Thank you","Your details have been sent.", hero("Thank you, we've got your details","We'll be in touch soon. If it's urgent, please call.") + f'<section class="section"><div class="wrap"><div class="btn-row"><a class="btn btn-dark" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a><a class="btn btn-primary" href="{{R}}index.html">Back to home</a></div></div></section>')
+    page("thank-you.html","Thank you","Your details have been sent.", hero("Thank you, we've got your details","We'll be in touch soon. If it's urgent, please call.") + f'<section class="section"><div class="wrap"><h2>Got photos or drawings?</h2><p>Send them over with your name, so we can match them to your enquiry.</p><div class="btn-row" style="margin-bottom:32px"><a class="btn btn-dark" href="https://wa.me/{SITE["wa"]}">Send by WhatsApp</a><a class="btn btn-line" href="mailto:{SITE["email"]}?subject=Photos%20for%20my%20enquiry">Send by email</a></div><div class="btn-row"><a class="btn btn-dark" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a><a class="btn btn-primary" href="{{R}}index.html">Back to home</a></div></div></section>')
 
 def about():
     cred = []
@@ -561,9 +562,9 @@ def legal():
     page("privacy.html","Privacy policy","How Tectora Projects collects and uses personal data.", hero("Privacy policy","How we handle your information.") + f'''<section class="section"><div class="wrap prose">
 {ph("Sam to check this matches how you handle data in practice, including the time limits.")}
 <h2>Who we are</h2><p>{who} Contact: <a href="mailto:{SITE["email"]}">{SITE["email"]}</a>.</p>
-<h2>What we collect</h2><p>We collect the details you type into our forms. For quotes, that means your name, contact details, postcode, project information and any files you upload. For AI setup calls and the waiting list, it means your name, contact details, trade, business size and what you'd like help with. Trade partners also give us details of their accreditations and insurance.</p>
+<h2>What we collect</h2><p>We collect the details you type into our forms. For quotes, that means your name, contact details, postcode, project information and any photos or drawings you send us. For AI setup calls and the waiting list, it means your name, contact details, trade, business size and what you'd like help with. Trade partners also give us details of their accreditations and insurance.</p>
 <h2>Why we use it</h2><p>We use enquiry and call details to reply, prepare quotes and carry out work you ask for. Our lawful basis is taking steps at your request before a contract, and our legitimate interest in running the business.</p><p>If you join the AI waiting list, we use your email address to tell you about that service. Our lawful basis is your consent, and you can withdraw it at any time by emailing us. We don't sell your data.</p>
-<h2>Who we share it with</h2><p>Our website host (GitHub Pages), our form delivery service (FormSubmit), our email provider (Google Workspace) and, where your project needs it, subcontractors and specialists working on it. Some of these providers may process data outside the UK under appropriate safeguards.</p>
+<h2>Who we share it with</h2><p>Our website host (GitHub Pages), our form delivery service (Web3Forms, which stores enquiries in the United States and may also log your IP address and browser), our email provider (Google Workspace) and, where your project needs it, subcontractors and specialists working on it. Some of these providers may process data outside the UK under appropriate safeguards.</p>
 <h2>How long we keep it</h2><p>Enquiries that don't go ahead are deleted within 12 months. Waiting list details are deleted when you ask, or after 12 months if we haven't worked together. Records of completed work are kept for up to 7 years for legal, tax and insurance purposes.</p>
 <h2>If we set up AI in your business</h2><p>We work inside accounts you own. Before we start, a separate written agreement sets out what data we can see, why, and when our access ends.</p>
 <h2>Cookies and maps</h2><p>This website doesn't use advertising or tracking cookies. Pages with a map load it from Cloudflare and OpenStreetMap, which receive your IP address in order to send it.</p>
