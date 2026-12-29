@@ -83,20 +83,38 @@
     map.fitBounds(target.getBounds(),{padding:[20,20]});
   }
 
-  // Enquiry forms: send in the background and keep what was typed if it fails.
-  if(!document.body.hasAttribute('data-draft')&&window.fetch&&window.FormData){document.querySelectorAll('form[action*="formsubmit.co"]').forEach(function(f){
+  // Enquiry forms: send to Forminit in the background, retry once if it doesn't answer, then show the thank-you page.
+  // Success is only shown when the service confirms it has the enquiry.
+  if(!document.body.hasAttribute('data-draft')&&window.fetch&&window.FormData){document.querySelectorAll('form[action*="forminit.com/f/"]').forEach(function(f){
     f.addEventListener('submit',function(e){
       e.preventDefault();
       if(f.dataset.busy){return;}
-      var btn=f.querySelector('button[type=submit]'),label=btn.textContent,note=f.querySelector('.form-note'),ctl=window.AbortController?new AbortController():null;
+      var btn=f.querySelector('button[type=submit]'),label=btn.textContent,note=f.querySelector('.form-note'),size=0;
       if(!note){note=document.createElement('div');note.className='form-note';note.setAttribute('role','status');f.appendChild(note);}
+      // Forminit reads the type of each field from its name
+      var data=new FormData();
+      new FormData(f).forEach(function(v,k){
+        if(k==='_gotcha'){data.append(k,v);return;}
+        if(typeof v!=='string'){if(v.size){size+=v.size;data.append('fi-file-'+k,v,v.name);}return;}
+        v=v.trim();
+        if(v){data.append(k==='email'?'fi-sender-email':'fi-text-'+(k==='_subject'?'enquiry':k),v);}
+      });
+      if(size>20*1048576){note.textContent='Your files are over 20 MB in total. Please choose fewer or smaller files.';return;}
       f.dataset.busy='1';btn.disabled=true;btn.textContent='Sending\u2026';note.textContent='';
-      var timer=setTimeout(function(){if(ctl){ctl.abort();}},60000);
-      fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',body:new FormData(f),headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined})
-        .then(function(r){if(!r.ok){throw 'refused';}return r.json();})
-        .then(function(d){if(String(d.success)!=='true'){throw 'refused';}location.href=f.querySelector('[name=_next]').value;})
-        .catch(function(){note.innerHTML='Sorry, something went wrong at our end. Please try again, or call us on <a href="tel:+447414554188">07414 554188</a>.';})
-        .then(function(){clearTimeout(timer);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
+      var send=function(){
+        var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl){ctl.abort();}},size?60000:20000);
+        return fetch(f.action,{method:'POST',body:data,headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined})
+          .then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(r.ok&&d.success===true){return;}throw {status:r.status,code:d.error||''};});})
+          .then(function(){clearTimeout(timer);},function(err){clearTimeout(timer);throw err;});
+      };
+      send().catch(function(err){
+        // Trying again can't help if the enquiry itself was refused
+        if(err.status>=400&&err.status<500&&err.status!==429){throw err;}
+        return new Promise(function(done){setTimeout(done,6000);}).then(send);
+      }).then(function(){location.href='/thank-you.html';},function(err){
+        delete f.dataset.busy;btn.disabled=false;btn.textContent=label;
+        note.innerHTML=/FORMAT_EMAIL/.test(err.code||'')?'Please check your email address and send again.':'Sorry, something went wrong at our end. Please try again, or call us on <a href="tel:+447414554188">07414 554188</a>.';
+      });
     });});}
 
   // Draft preview only: forms are not sent
