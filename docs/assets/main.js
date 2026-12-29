@@ -92,17 +92,20 @@
       var btn=f.querySelector('button[type=submit]'),label=btn.textContent,note=f.querySelector('.form-note'),ctl=window.AbortController?new AbortController():null;
       if(!note){note=document.createElement('div');note.className='form-note';note.setAttribute('role','status');f.appendChild(note);}
       f.dataset.busy='1';btn.disabled=true;btn.textContent=files?'Sending your photos':'Sending';note.textContent='';
+      // Offer WhatsApp and email while still trying, then again if the form fails
+      var offer=function(msg){
+        var lines=[];
+        new FormData(f).forEach(function(v,k){if(typeof v==='string'&&v&&k.charAt(0)!=='_'&&k!=='consent'){lines.push(k.replace(/_/g,' ')+': '+v);}});
+        var text=encodeURIComponent(lines.join('\n')),subject=encodeURIComponent(f.querySelector('[name=_subject]').value);
+        note.innerHTML=msg+' '+(files?'and attach your photos':'and add any photos')+' there:<span class="btn-row"><a class="btn btn-dark btn-sm" href="https://wa.me/447414554188?text='+text+'">Send by WhatsApp</a><a class="btn btn-line btn-sm" href="mailto:info@tectoraprojects.co.uk?subject='+subject+'&body='+text+'">Send by email</a></span>Or call <a href="tel:+447414554188">07414 554188</a>.';
+      };
+      var slow=setTimeout(function(){offer('<b>This is taking longer than usual.</b> We\'re still trying. You can wait, or send your details another way');},10000);
       var timer=setTimeout(function(){if(ctl){ctl.abort();}},files?60000:20000);
       fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',body:new FormData(f),headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined})
         .then(function(r){if(!r.ok){throw 0;}return r.json();})
         .then(function(d){if(String(d.success)!=='true'){throw 0;}location.href=f.querySelector('[name=_next]').value;})
-        .catch(function(){
-          var lines=[];
-          new FormData(f).forEach(function(v,k){if(typeof v==='string'&&v&&k.charAt(0)!=='_'&&k!=='consent'){lines.push(k.replace(/_/g,' ')+': '+v);}});
-          var text=encodeURIComponent(lines.join('\n')),subject=encodeURIComponent(f.querySelector('[name=_subject]').value);
-          note.innerHTML='<b>Sorry, the form didn\'t send.</b> Your details are still here. Please send them another way and '+(files?'attach your photos':'add any photos')+' there:<span class="btn-row"><a class="btn btn-dark btn-sm" href="https://wa.me/447414554188?text='+text+'">Send by WhatsApp</a><a class="btn btn-line btn-sm" href="mailto:info@tectoraprojects.co.uk?subject='+subject+'&body='+text+'">Send by email</a></span>Or call <a href="tel:+447414554188">07414 554188</a>.';
-        })
-        .then(function(){clearTimeout(timer);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
+        .catch(function(){offer('<b>Sorry, the form didn\'t send.</b> Your details are still here. Please send them another way');})
+        .then(function(){clearTimeout(timer);clearTimeout(slow);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
     });});}
 
   // Draft preview only: forms are not sent
