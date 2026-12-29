@@ -99,12 +99,15 @@
         var text=encodeURIComponent(lines.join('\n')),subject=encodeURIComponent(f.querySelector('[name=_subject]').value);
         note.innerHTML=msg+' '+(files?'and attach your photos':'and add any photos')+' there:<span class="btn-row"><a class="btn btn-dark btn-sm" href="https://wa.me/447414554188?text='+text+'">Send by WhatsApp</a><a class="btn btn-line btn-sm" href="mailto:info@tectoraprojects.co.uk?subject='+subject+'&body='+text+'">Send by email</a></span>Or call <a href="tel:+447414554188">07414 554188</a>.';
       };
-      var slow=setTimeout(function(){offer('<b>This is taking longer than usual.</b> We\'re still trying. You can wait, or send your details another way');},10000);
+      var slow=setTimeout(function(){offer('<b>This is taking longer than usual.</b> We\'re still sending it, and it may already have reached us. You can wait, or to be sure, send your details another way');},10000);
       var timer=setTimeout(function(){if(ctl){ctl.abort();}},files?60000:20000);
       fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',body:new FormData(f),headers:{Accept:'application/json'},signal:ctl?ctl.signal:undefined})
-        .then(function(r){if(!r.ok){throw 0;}return r.json();})
-        .then(function(d){if(String(d.success)!=='true'){throw 0;}location.href=f.querySelector('[name=_next]').value;})
-        .catch(function(){offer('<b>Sorry, the form didn\'t send.</b> Your details are still here. Please send them another way');})
+        .then(function(r){if(!r.ok){throw 'refused';}return r.json();})
+        .then(function(d){if(String(d.success)!=='true'){throw 'refused';}location.href=f.querySelector('[name=_next]').value;})
+        .catch(function(why){
+          // FormSubmit can deliver an enquiry without ever answering, so only say it failed when it was refused
+          offer(why==='refused'?'<b>Sorry, the form didn\'t send.</b> Your details are still here. Please send them another way':'<b>We couldn\'t confirm that your form arrived.</b> It may have reached us, so there\'s no need to press send again. To be sure, send your details another way');
+        })
         .then(function(){clearTimeout(timer);clearTimeout(slow);delete f.dataset.busy;btn.disabled=false;btn.textContent=label;});
     });});}
 
