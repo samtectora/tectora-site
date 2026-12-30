@@ -87,7 +87,7 @@ Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "
 ## Outstanding items (Sam to supply, or to do)
 - Registered office (Sam to confirm it can be public; UK company websites must show it), ICO number, waste carrier number and insurance details (all `[ ... ]` in `SITE`)
 - Photos of his work, a profile photo of Sam, and real reviews with their links (Google, Checkatrade, MyBuilder)
-- Instagram and LinkedIn links (Facebook is set)
+- LinkedIn link (Facebook and Instagram are set)
 - Check guide prices against 3–5 local competitors; Sam to proof-read the About biography
 - Booking calendar embed (`booking_url` in `SITE`, used on the AI page)
 - UK IPO trademark search for "Tectora" (never done)

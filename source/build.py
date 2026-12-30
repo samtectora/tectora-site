@@ -28,8 +28,8 @@ SITE = dict(
     ico_no="[ICO registration number]",
     waste_no="[waste carrier registration number]",
     insurer="[insurer and cover levels]",
-    facebook="https://www.facebook.com/profile.php?id=61598387960575",
-    instagram="[Instagram page link]",
+    facebook="https://www.facebook.com/tectoraprojects",
+    instagram="https://www.instagram.com/tectoraprojects/",
     linkedin="[LinkedIn page link]",
     booking_url="[booking calendar link]",
     ga_id="G-0RV2F4N6DL",     # Google Analytics, public by design. Loads only after a visitor accepts cookies (see main.js)
