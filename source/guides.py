@@ -1,0 +1,127 @@
+"""Pictures, search titles, longer service pages and guides. Edit words here, then run: python3 build.py
+
+Facts come from the pages listed under "sources". Re-check them at least once a year.
+"""
+# Free stock photos from Pexels (free for business use). None of them show Tectora's own work, and the footer says so.
+# name: (width, height, description for people who can't see it, Pexels photo number)
+PHOTOS = {
+ "london-terraces": (1300, 908, "A row of Victorian terraced houses with bay windows in London", 17160711),
+ "front-door": (1000, 750, "A panelled front door with a brass letterbox", 40478569),
+ "loft": (1000, 750, "A loft with bare joists and no insulation between them", 333649),
+ "bills": (1000, 750, "Someone working through household bills with a calculator", 6963847),
+ "condensation": (900, 675, "Condensation running down a cold window", 11488801),
+ "bay-window-house": (900, 675, "A brick terraced house with a bay window and sash windows", 17463572),
+ "keys": (1000, 750, "A hand holding keys at an open front door", 30332492),
+ "plan-drawing": (1000, 750, "Someone drawing on a floor plan with a pencil and scale rule", 11269740),
+ "floor-plan": (1000, 750, "Hands flattening out a printed house floor plan", 9052461),
+ "warm-living-room": (1000, 750, "A warm, softly lit living room", 7851906),
+ "rooftops": (900, 675, "Rows of terraced houses and gardens seen from above", 8314405),
+ "brick-terrace": (1000, 750, "A street of red brick terraced houses", 13657362),
+}
+CAT_PHOTO = {"energy-upgrades":"warm-living-room","epcs-landlords":"brick-terrace","design":"plan-drawing","cad":"floor-plan","project-management":"plan-drawing"}
+SERVICE_PHOTO = {"draught-proofing":"front-door","loft-insulation":"loft","eco-check":"bills","warm-room":"bay-window-house","damp-ventilation-check":"condensation",
+ "whole-home-plan":"warm-living-room","epc":"brick-terrace","epc-c-plan":"keys","ready-to-let":"keys","rental-energy-refresh":"keys","house-layouts":"floor-plan","planning-pack":"plan-drawing"}
+
+# What shows as the headline in Google: (title, description). Pages not listed use their own name.
+SEO = {
+ "energy-upgrades": ("Home energy upgrades in London","Draught-proofing from £250, loft insulation from £400 and energy checks from £195 across London and beyond. Clear guide prices and a written quote first."),
+ "epcs-landlords": ("EPCs and landlord services in London","EPCs through accredited assessors, costed plans to reach band C before 2030, and compliance dates kept in one place for landlords and agents."),
+ "draught-proofing": ("Draught-proofing in London, from £250","Doors, windows, letterboxes, floors and loft hatches sealed across London and beyond. From £250 a home, with a fixed written quote before we start."),
+ "loft-insulation": ("Loft insulation in London, from £400","Loft insulation topped up to 270 mm, with the hatch sealed and ventilation kept clear. From £400 across London and beyond. Send photos for a quote."),
+ "eco-check": ("Home energy check and advice in London","Find out which improvements to do first, what they cost and what funding to check. Homeowner Eco Check, £195 to £350, taken off a larger package."),
+ "warm-room": ("Secondary glazing and draught-proofing in London","Make one cold room warm without replacing the windows. Secondary glazing and full draught-proofing from £500, across London and beyond."),
+ "epc": ("EPC certificates in London, £65 to £95","Need an EPC to sell or let? We arrange the visit with an accredited domestic energy assessor and confirm the fixed price before you book."),
+ "epc-c-plan": ("EPC C plans for London landlords","The most cost-effective route from your current rating to band C before October 2030, costed and in the right order. £295 to £595."),
+ "floor-insulation": ("Timber floor insulation in London","Insulation fitted between the joists of cold timber floors, with the airflow underneath kept clear. Quoted per job across London and beyond."),
+ "damp-ventilation-check": ("Damp and ventilation checks in London","Find out why a room is damp or mouldy, and what to fix before you insulate. Plain English findings and a prioritised list of fixes."),
+}
+
+EST_D = ("Energy Saving Trust: draught-proofing","https://energysavingtrust.org.uk/advice/draught-proofing/")
+EST_L = ("Energy Saving Trust: roof and loft insulation","https://energysavingtrust.org.uk/advice/roof-and-loft-insulation/")
+GOV_PRS = ("GOV.UK: energy performance of privately rented homes","https://www.gov.uk/government/consultations/improving-the-energy-performance-of-privately-rented-homes-2025-update")
+GOV_HEM = ("GOV.UK: new-style Energy Performance Certificates","https://www.gov.uk/government/consultations/home-energy-model-energy-performance-certificates")
+GOV_WARM = ("GOV.UK: Warm Homes: Local Grant","https://www.gov.uk/apply-warm-homes-local-grant")
+GOV_FIND = ("GOV.UK: find an energy certificate","https://www.gov.uk/find-energy-certificate")
+
+# Longer service pages. Each block is (heading, paragraphs, bullet points)
+DETAIL = {
+ "draught-proofing": dict(blocks=[
+   ("Signs your home needs it",[],["Curtains move when the windows are shut","You can feel cold air at skirting boards, floorboards or the letterbox","A room cools down soon after the heating goes off","Doors or sash windows rattle in the wind"]),
+   ("What we do on the day",["We walk round with you first, find where the air is getting in, and agree what to seal. Most of the materials are brush strips, compression seals, flexible filler and covers, so your doors and windows still open as they should."],[]),
+   ("What we leave open",["A home still needs fresh air. We don't block airbricks, trickle vents, extractor fans, or any vent that serves a fire, boiler or cooker. If a room is already damp, we'll suggest fixing that first."],[]),
+   ("What changes the price",[],["How many doors and windows need sealing","Sash windows, which take longer than modern casements","Gaps in floorboards and around skirting","Access, parking and how far we travel"])],
+  faqs=[("How much could draught-proofing save?","The Energy Saving Trust estimates about £55 a year for draught-proofing windows, doors and floors in a typical home in Great Britain. The bigger difference for most people is comfort: rooms feel warmer at the same thermostat setting."),
+        ("Can you draught-proof sash windows?","Usually, yes. Brush strips can be fitted around the frame while keeping the original windows. If the timber is rotten or the cords have gone, we'll tell you what needs repairing first."),
+        ("Can I have a quote without a visit?","Often. Send photos of the doors, windows and any gaps, and say how many there are. We'll give you a guide price, then a fixed written quote.")],
+  sources=[EST_D]),
+ "loft-insulation": dict(blocks=[
+   ("Is it worth doing?",["It depends on what's there now. The Energy Saving Trust estimates that going from no insulation to 270 mm saves about £190 a year in a typical three-bedroom semi. Topping up from 120 mm saves only about £17 a year, so if you already have that much we'll usually suggest looking at draughts first."],[]),
+   ("What we check first",[],["How deep the existing insulation is, and whether it's dry","Signs of roof leaks or condensation","Ventilation at the eaves","Cables and downlights that mustn't be covered","Safe access and anything stored up there"]),
+   ("What we do on the day",["We lay the new insulation across the joists, keep the eaves clear so the loft can breathe, then insulate and seal the hatch. If wiring or downlights need attention, a registered electrician does that before we cover anything."],[]),
+   ("What changes the price",[],["The size of the loft and how much insulation is there","How easy it is to get into and move around","Clearing stored items or removing old boarding","Any repairs or electrical work needed first"])],
+  faqs=[("How deep should loft insulation be?","At least 270 mm is recommended for mineral wool. You can check yours with a ruler from the hatch, without climbing in."),
+        ("Can I still use the loft for storage?","Yes, but boards laid straight on the joists squash the insulation and make it work less well. Raised boarding keeps the full depth. Tell us if you need storage and we'll include it in the quote."),
+        ("Could I get a grant instead?","Possibly. If your EPC is D to G and your household income is £36,000 a year or less, check the government's Warm Homes: Local Grant before you pay for anything. Work under that scheme is arranged by your council.")],
+  sources=[EST_L, GOV_WARM]),
+ "eco-check": dict(blocks=[
+   ("Why start here",["It's easy to spend money on the wrong thing. New windows won't fix a cold floor, and insulation can make damp worse if the ventilation isn't right. The Eco Check tells you what to do first, what can wait and what isn't worth doing."],[]),
+   ("What we ask you for",[],["Your EPC, if you have one. We can look it up","A year of gas and electricity use, or recent bills","Photos of the loft, windows, heating and any problem areas","Which rooms are uncomfortable, and when"]),
+   ("What you get",["A short report in plain English: your home's weak points, a ranked list of improvements with rough costs, and the grants worth checking. We don't sell boilers, heat pumps or windows, so there's no product to push."],[])],
+  faqs=[("Is this the same as an EPC?","No. An EPC is an official certificate that only an accredited assessor can produce. The Eco Check is practical advice about what to do next, and it doesn't replace an EPC if you're selling or letting."),
+        ("Do you need to visit?","Not always. Many homes can be reviewed from photos, bills and a call. If something needs seeing in person, we'll arrange a visit in our area."),
+        ("What if I go ahead with the work?","The Eco Check fee comes off a larger package, such as a whole-home energy plan.")],
+  sources=[GOV_FIND, GOV_WARM]),
+ "warm-room": dict(blocks=[
+   ("When it makes sense",[],["One room is always colder than the rest","You like your original windows, or can't change them","You work from home and only need to heat one room properly","You want a result now, before planning bigger work"]),
+   ("How it works",["Secondary glazing is a slim second pane fitted inside the existing window. It cuts draughts and holds a layer of still air, and it can usually be opened or removed for cleaning. We seal the door, floor and window gaps at the same visit so the whole room benefits."],[]),
+   ("What changes the price",[],["The size and number of windows","Whether the panes need to slide, hinge or lift out","The condition of the existing frames"])],
+  faqs=[("Do I need permission?","Secondary glazing sits inside, so most homes don't need planning permission. Listed buildings may need consent, and tenants or leaseholders should check with their landlord or freeholder."),
+        ("Will it stop condensation?","It can reduce it on the glass, but damp air still has to go somewhere. We check the ventilation as part of the job.")],
+  sources=[]),
+ "epc": dict(blocks=[
+   ("How it works",["Tell us the address, property type and number of bedrooms. We arrange the visit with an accredited domestic energy assessor and confirm who is coming, when, and the fixed price before you book. The assessor surveys the home and lodges the certificate on the national register."],[]),
+   ("Do you already have one?",["EPCs last 10 years. Check yours free on the government's register before you pay for a new one. If it's still valid and you haven't changed the home, you may not need another."],[]),
+   ("How to get ready",["Assessors can only count what they can see or what you can prove."],["Make sure the loft hatch can be opened","Find receipts or guarantees for insulation, windows and heating","Have the boiler make and model to hand","Clear access to the meters, hot water cylinder and heating controls"]),
+   ("New-style EPCs are coming",["The government plans to replace the current EPC with a new version in the second half of 2027. Existing certificates stay valid until they run out."],[])],
+  faqs=[("When do I need an EPC?","When you sell, let or build a home, with a few exceptions. It has to be ordered before the property is marketed."),
+        ("Can you improve my rating as well?","Yes. We can turn the result into a costed plan and carry out or manage the work, such as draught-proofing and loft insulation.")],
+  sources=[GOV_FIND, GOV_HEM]),
+ "epc-c-plan": dict(blocks=[
+   ("Why plan now",["Privately rented homes in England and Wales are due to meet a new standard by 1 October 2030, with spending capped at £10,000 a property. A home rated C or above before 1 October 2029 will count as compliant until that EPC runs out."],[]),
+   ("What we look for",[],["Mistakes or missing evidence on the current EPC","Low-cost work that could lift the rating","Measures that would be wasted money for that property","Work that is best done between tenants"]),],
+  faqs=[("Which properties should I do first?","Start with homes rated D or below, then look at when each EPC runs out and when the tenancy is likely to change."),
+        ("Are the rules final?","The government has confirmed its decision, but the regulations still need Parliament's approval and details could change. We check the current position before we finish your plan.")],
+  sources=[GOV_PRS, GOV_HEM]),
+}
+
+UPDATED = "2026-12-30"
+GUIDES = [
+ dict(slug="draught-proof-older-house", title="How to draught-proof an older house", photo="front-door",
+  desc="Where draughts get in, what you can do yourself, what to leave open and what it costs. A plain guide for Victorian, Edwardian and 1930s homes.",
+  blocks=[
+   ("Find the draughts first",["Pick a windy day, shut everything and turn off extractor fans. Hold the back of a damp hand near doors, windows, skirting boards, the loft hatch and anywhere a pipe goes through a wall. You'll feel the cold spots. Write them down room by room."],[]),
+   ("Start with the cheap, easy ones",[],["Letterbox: a brush or flap cover","Keyholes: a small cover plate","External doors: a brush strip at the bottom and seals round the frame","Loft hatch: a strip of foam seal, plus insulation on top","Pipe holes: filler or expanding foam, depending on the size of the gap"]),
+   ("Windows",["Casement windows usually need a self-adhesive seal around the opening part. Sash windows are different: they slide, so they need brush strips that let them move. That's fiddly to do well, and worth paying for if you want to keep the originals."],[]),
+   ("Floors and skirting",["Bare floorboards over a ventilated space let in a lot of cold air. A flexible filler or strips that push into the gaps work better than hard filler, which cracks as the boards move. Seal along the skirting too."],[]),
+   ("Unused chimneys",["An open chimney pulls warm air out all day. A removable chimney draught excluder or a cap on the pot will slow it down. Never block a flue that's in use, and leave a little ventilation in an unused one so it stays dry."],[]),
+   ("What not to seal",["Leave airbricks, trickle vents, extractor fans and underfloor grilles alone. Never cover a vent that serves a gas fire, boiler, stove or cooker. Kitchens and bathrooms need somewhere for moisture to go."],[]),
+   ("What it costs and saves",["The Energy Saving Trust puts professional draught-proofing of windows and doors at around £250 for a whole house, and the saving at about £55 a year for windows, doors and floors. Older homes with sash windows and bare floors often cost more. Most people do it because the rooms feel better."],[])],
+  sources=[EST_D], services=["draught-proofing","warm-room","floor-insulation"]),
+ dict(slug="loft-insulation-top-up", title="Is topping up your loft insulation worth it?", photo="loft",
+  desc="How to measure what you have, what 270 mm saves, and when your money is better spent elsewhere.",
+  blocks=[
+   ("Measure what you have",["Open the hatch and push a ruler down to the ceiling, without climbing in. Check a few spots if you can. If the insulation is level with the top of the joists, it's often around 100 mm."],[]),
+   ("What the numbers say",["The recommended depth is at least 270 mm. For a typical three-bedroom semi in Great Britain, the Energy Saving Trust gives these figures:"],["No insulation to 270 mm: about £750 to install, saving about £190 a year","120 mm to 270 mm: about £600 to install, saving about £17 a year"]),
+   ("So when is it worth it?",["If you have little or nothing, it's one of the best things you can do. If you already have 120 mm or so in good condition, the saving is small. Draughts, a leaky hatch or missing patches are usually the better first job. A top-up can still make sense if you're chasing an EPC band or the insulation is damaged."],[]),
+   ("Check these before you add more",[],["Damp or leaks: fix them first","Eaves: leave a gap so air can move through","Downlights and cables: don't cover them until an electrician says it's safe","Water tanks and pipes: lag them, because the loft will be colder"]),
+   ("Look for help with the cost",["If your home is rated D to G and your household income is £36,000 a year or less, check the Warm Homes: Local Grant. Some postcodes and benefits qualify too."],[])],
+  sources=[EST_L, GOV_WARM], services=["loft-insulation","draught-proofing","eco-check"]),
+ dict(slug="epc-c-2030-landlords", title="EPC C by 2030: what landlords should do now", photo="brick-terrace",
+  desc="The confirmed dates and spending cap, how the new-style EPC fits in, and a sensible order of work for landlords in England and Wales.",
+  blocks=[
+   ("What has been confirmed",["In January 2026 the government published its decision on privately rented homes in England and Wales. The main points are:"],["One deadline of 1 October 2030","Spending capped at £10,000 a property, with exemptions lasting 10 years","Homes rated C or above on the current EPC before 1 October 2029 count as compliant until that certificate runs out","After that, a home has to meet a fabric standard, plus either a heating or a smart readiness standard"]),
+   ("What is still to come",["The regulations need Parliament's approval, so details can change. The new-style EPC, which has separate ratings for the building, the heating and smart readiness, is planned for the second half of 2027."],[]),
+   ("What to do now",[],["Look up every property on the government's EPC register, and note the rating and end date","Check the details are right. Missing evidence of insulation or a newer boiler can pull a rating down","Put homes rated D or below at the top of the list","Get a costed plan before buying anything, so the money goes on measures that count","Do messy work, such as floors and lofts, between tenancies","Keep receipts, photos and certificates as evidence"]),
+   ("Be careful with promises",["Nobody can guarantee a rating before the work is done and assessed. Ask any firm to show you how the modelled result was worked out, and who will produce the final certificate."],[])],
+  sources=[GOV_PRS, GOV_HEM, GOV_FIND], services=["epc-c-plan","epc","rental-energy-refresh"]),
+]

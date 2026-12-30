@@ -22,6 +22,7 @@ Read this first. It covers everything needed to keep building and deploying the 
 ```
 CLAUDE.md            this file
 source/content.py    services, prices, who-we-help pages, AI page wording
+source/guides.py     pictures, Google titles, longer service pages and the guides
 source/build.py      settings, areas, FAQs and page layouts
 source/preview.py    packs the draft into one shareable file
 source/assets/       style.css, main.js, areas.js (map boundaries), coverage.js (postcodes), logo.png, logo-white.png, favicon.png, apple-touch-icon.png
@@ -30,13 +31,13 @@ docs/                GENERATED website. Never edit by hand; GitHub Pages serves 
 
 ## Making a change
 1. Edit `source/content.py` for services and prices, `source/build.py` for settings and pages, or a file in `source/assets/`.
-2. Run `python3 source/build.py`. This rebuilds `docs/` (148 pages, instant redirects from old addresses, plus sitemap.xml, robots.txt, CNAME and .nojekyll).
+2. Run `python3 source/build.py`. This rebuilds `docs/` (106 pages for Google, 46 area pages hidden from it, instant redirects from old addresses, plus sitemap.xml, robots.txt, CNAME and .nojekyll).
 3. Check it locally if possible (Playwright screenshots of index.html and one changed page).
 4. Commit and push to `main`. GitHub Pages republishes within a minute or two.
 
 Key settings at the top of build.py:
 - `python3 source/build.py --draft` builds `draft/` with every placeholder showing and forms switched off. The public build never shows placeholders: a `SITE` value still in `[ ... ]` is left out.
-- `SHOW_PROJECTS`, `SHOW_REVIEWS`, `SHOW_NEWS`: set to `True` once those pages have real content.
+- `SHOW_PROJECTS`, `SHOW_REVIEWS`: set to `True` once those pages have real content.
 - `SITE = {...}`: name, phone, email, url, legal details and social links. Several values are still `[ ... ]`.
 
 ## Hosting and deployment
@@ -68,6 +69,14 @@ Old Squarespace default records were already deleted. Expect a few hours of cach
 Eight category pages, 78 service pages, four who-we-help pages and the AI page; coverage map (Leaflet via cdnjs, OpenStreetMap tiles, since CARTO now needs an API key; the `coverage` shape in `areas.js` is the red outline, and an area page highlights its own council area); postcode checker (`coverage.js`); 46 area pages; home energy check; price guide; FAQ and business schema; mobile call bar; privacy, terms and 404 pages. A service slug must be unique, and its `old` field lists former addresses to redirect.
 
 Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "T" mark). Colours: `--brand #17241c`, `--brand-2 #275a3c`, `--accent #2a6542`, `--slate #526271`, `--mint #8cc7a1`. Map lines stay red (#d62828) at Sam's request. The source logo is a JPG with small flaws (a smudge on the T in PROJECTS, a faded top on the S). Swap it if Sam supplies a clean SVG.
+
+## Search and pictures (December 2026)
+- Aim: first paying customers for draught-proofing, loft insulation, the Eco Check and EPCs, in London and beyond. The home page, menu and page titles lead with these.
+- `SEO` in guides.py holds the titles and descriptions Google shows. `DETAIL` holds the longer service pages, `GUIDES` the articles. Every figure has a source; re-check them yearly and change `UPDATED`.
+- The 46 area pages are nearly identical, which Google's doorway page rules warn against. They are `noindex` and out of the sitemap (`INDEX_AREAS`). Only show one to Google once it has real local content, such as a job done there.
+- EPCs are arranged with an accredited assessor. Sam isn't accredited yet, so never say Sam or Tectora carries them out.
+- Photos in `assets/photos` are free Pexels stock (numbers in `PHOTOS`). The footer says they don't show our projects. Change that line when real photos go in, and never caption stock as our work.
+- `assets/share.jpg` shows when a link is shared.
 
 ## Outstanding items (Sam to supply, or to do)
 - Registered office (Sam to confirm it can be public; UK company websites must show it), ICO number, waste carrier number and insurance details (all `[ ... ]` in `SITE`)

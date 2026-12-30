@@ -5,9 +5,10 @@ Words, services and prices are in content.py. Settings, FAQs and page layouts ar
   python3 build.py           builds the public site into ../docs (GitHub Pages serves that folder)
   python3 build.py --draft   builds a preview into ../draft, with placeholders shown and forms switched off
 """
-import html, json, os, shutil, sys
+import datetime, html, json, os, shutil, sys
 from urllib.parse import quote
 from content import CATS, FEES, OLD_CATS, REFER_OUT, AUDIENCES, REMOVED, AI_JOBS, AI_STEPS, AI_RULES, AI_FAQ
+from guides import PHOTOS, CAT_PHOTO, SERVICE_PHOTO, SEO, DETAIL, GUIDES, UPDATED
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DRAFT = "--draft" in sys.argv
@@ -35,7 +36,7 @@ SITE = dict(
 )
 SHOW_PROJECTS = False      # set True once real project photos are added to the Projects page
 SHOW_REVIEWS = False       # set True once real reviews are added to the Reviews page
-SHOW_NEWS = False          # set True once the first guide is written
+INDEX_AREAS = False        # area pages are nearly identical, which Google can treat as spam, so they are hidden from search until each has its own local content
 MODE = {"site": ("site", "On site"), "remote": ("remote", "Remote, UK-wide"), "partly": ("partly", "Remote with site visits"), "world": ("remote", "Remote, UK and overseas")}
 
 ICONS = {
@@ -136,7 +137,7 @@ FAQ_GENERAL = [
 FAQ_RETROFIT = [
  ("What is retrofit?","Retrofit means upgrading an existing home to use less energy: draught-proofing, insulation, better glazing, ventilation and lower-carbon heating. The order matters, because insulating without enough ventilation can cause damp."),
  ("Is there funding available?","Some households can get government support, and the schemes change over time. It depends on your circumstances and property, and funded work must be done by certified installers. We'll check what may apply to you during an Eco Check."),
- ("I'm a landlord. When do I need to reach EPC C?","The government has confirmed 1 October 2030 for privately rented homes in England and Wales, subject to approval by Parliament, with spending capped at £10,000 per property. A home rated C or above before 1 October 2029 will count until that EPC expires or is replaced. There are exemptions, so check the current rules before you spend."),
+ ("I'm a landlord. When do I need to reach EPC C?","The government has confirmed 1 October 2030 for privately rented homes in England and Wales, subject to approval by Parliament, with spending capped at £10,000 per property. A home rated C or above before 1 October 2029 will count until that EPC expires or is replaced. There are exemptions, so check the current rules before you spend. A new-style EPC is planned for the second half of 2027."),
  ("Do you install heat pumps or solar panels?","No. MCS certified installers do that. We can plan the project, prepare the home first and manage the installer."),
  ("Can you guarantee a rating or a saving?","No, and be careful of anyone who does. We can show what the modelling suggests, but the final rating depends on the assessment after the work, and bills depend on how you use your home."),
 ]
@@ -171,7 +172,8 @@ def header(r, active):
 <li class="has-drop">{a("services/index.html","Services","services")}<div class="drop">{drop}<a href="{r}cost-guide.html">Price guide</a></div></li>
 <li class="has-drop">{a("for/index.html","Who we help","for")}<div class="drop">{who}</div></li>
 <li>{a("services/energy-upgrades.html","Energy upgrades","energy-upgrades")}</li>
-<li>{a("services/ai-for-builders.html","AI for builders","ai-for-builders")}</li>
+<li>{a("services/epcs-landlords.html","EPCs","epcs-landlords")}</li>
+<li>{a("guides/index.html","Guides","guides")}</li>
 {projects}
 <li>{a("about.html","About","about")}</li>
 <li><a class="btn btn-primary btn-sm" href="{r}quote.html">Get a quote</a></li>
@@ -188,7 +190,7 @@ def footer(r):
     legal += "."
     if show("reg_office"): legal += f' Registered office: {val("reg_office")}.'
     if show("ico_no"): legal += f' ICO registration: {val("ico_no")}.'
-    extra = "".join(f'<li><a href="{r}{u}">{t}</a></li>' for u, t, on in [("projects.html","Projects",SHOW_PROJECTS),("reviews.html","Reviews",SHOW_REVIEWS),("news.html","Guides",SHOW_NEWS)] if on or DRAFT)
+    extra = "".join(f'<li><a href="{r}{u}">{t}</a></li>' for u, t, on in [("projects.html","Projects",SHOW_PROJECTS),("reviews.html","Reviews",SHOW_REVIEWS),("guides/index.html","Guides",True)] if on or DRAFT)
     return f'''<footer class="site"><div class="wrap">
 <div class="foot-grid">
 <div><img src="{r}assets/logo-white.png" alt="Tectora Projects" width="183" height="52" style="height:52px;width:auto;margin-bottom:14px">
@@ -199,7 +201,7 @@ def footer(r):
 <div><h4>Contact</h4><ul><li><a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a></li><li><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></li><li><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp us</a></li><li><a href="{r}quote.html">Request a quote</a></li><li><a href="{r}areas/index.html">Areas we cover</a></li><li><a href="{r}about.html">About us</a></li>{extra}<li><a href="{r}partners.html">Join our trade network</a></li></ul></div>
 </div>
 <div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal}<br>
-<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a></div>
+<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a><br>Photos on this site are stock images and don't show our own projects.</div>
 </div></footer>
 <div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Get a quote</a></div>
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
@@ -211,22 +213,22 @@ def write(path, doc):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "w", encoding="utf-8") as f: f.write(doc)
 
-def page(path, title, desc, body, active="", map_=False, schema=None):
+def page(path, title, desc, body, active="", map_=False, schema=None, index=True):
     depth = path.count("/")
     r = "/" if path == "404.html" and not DRAFT else "../" * depth
-    full_title = f"{title} | {SITE['name']}" if title != SITE["name"] else f"{SITE['name']} | Energy upgrades, design and project management"
+    full_title = f"{title} | {SITE['name']}" if title != SITE["name"] else "Draught-proofing, insulation and energy upgrades in London | Tectora Projects"
     canon = SITE["url"] + "/" + (path if path != "index.html" else "")
     leaflet_css = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">' if map_ else ""
     leaflet_js = (f'<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="{r}assets/areas.js"></script>') if map_ else ""
     sch = f'<script type="application/ld+json">{json.dumps(schema)}</script>' if schema else ""
-    robots = '<meta name="robots" content="noindex">' if DRAFT or path in ("404.html", "thank-you.html") else ""
+    robots = '<meta name="robots" content="noindex">' if DRAFT or not index or path in ("404.html", "thank-you.html") else ""
     write(path, f'''<!DOCTYPE html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(full_title)}</title>
 <meta name="description" content="{E(desc)}">{robots}
 <link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{SITE['name']}">
+<meta property="og:type" content="website"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:locale" content="en_GB"><meta property="og:image" content="{SITE["url"]}/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17241c">
 <link rel="icon" href="{r}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{r}assets/style.css">{leaflet_css}{sch}
@@ -239,7 +241,7 @@ def page(path, title, desc, body, active="", map_=False, schema=None):
 {footer(r)}
 <script src="{r}assets/coverage.js"></script>{leaflet_js}<script src="{r}assets/main.js"></script>
 </body></html>''')
-    if path not in ("404.html", "thank-you.html"): PAGES.append(path)
+    if index and path not in ("404.html", "thank-you.html"): PAGES.append(path)
 
 def redirect(old, new):
     """Keeps an old address working. GitHub Pages can't do real redirects, so this is an instant refresh."""
@@ -249,8 +251,15 @@ def redirect(old, new):
 
 def crumbs(*parts):
     return '<div class="crumbs"><a href="{R}index.html">Home</a>' + "".join(f' / <a href="{{R}}{u}">{E(t)}</a>' if u else f' / {E(t)}' for t, u in parts) + '</div>'
-def hero(title, sub, cr="", extra=""):
-    return f'<section class="page-hero"><div class="wrap">{cr}<h1>{E(title)}</h1><p>{E(sub)}</p>{extra}</div></section>'
+def hero(title, sub, cr="", extra="", pic=None):
+    return f'{hero_open(pic)}{cr}<h1>{E(title)}</h1><p>{E(sub)}</p>{extra}{hero_close(pic)}'
+
+def photo(name, cls="", eager=False, r="{R}"):
+    w, h, alt, _ = PHOTOS[name]
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return f'<img class="photo {cls}" src="{r}assets/photos/{name}.webp" width="{w}" height="{h}" alt="{E(alt)}" {load}>'
+def hero_open(pic): return '<section class="page-hero"><div class="wrap">' if not pic else '<section class="page-hero has-photo"><div class="wrap"><div>'
+def hero_close(pic): return '</div></section>' if not pic else f'</div>{photo(pic, eager=True)}</div></section>'
 
 def cta_band(text="Tell us about your project", sub="Send the details and we'll reply with questions or a free written quote."):
     return f'''<section class="section tight"><div class="wrap"><div class="band"><div><h2>{E(text)}</h2><p>{E(sub)}</p></div>
@@ -285,8 +294,6 @@ def faq_html(items):
             if not known(k): a = a.replace(E(SITE[k]), val(k))
         return a
     return "".join(f'<details><summary>{E(q)}</summary><div>{ans(a)}</div></details>' for q, a in items)
-def faq_schema(items):
-    return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q, a in items]}
 
 if not DRAFT and not known("form_id"): raise SystemExit("Set form_id in SITE first, or no enquiry will arrive.")
 def form_open(name, subject):
@@ -305,29 +312,40 @@ def home():
     others = [c for c in MAIN if c["slug"] not in ("energy-upgrades", "ai-for-builders")]
     steps = [("Check","See where the heat is going and what's worth doing.","eco-check"),
              ("Plan","Put the measures in the right order, with drawings and costs.","whole-home-plan"),
-             ("Manage","We get quotes, appoint installers and check the work.","managed-upgrades"),
-             ("Hand over","You get the certificates, warranties and photos in one pack.","")]
+             ("Do the work","We fit the smaller measures and manage installers for the bigger ones.","managed-upgrades"),
+             ("Hand over","You get photos, receipts and any certificates in one pack.","")]
     st = "".join(f'<li><h3>{t}</h3><p>{d}</p>{f"""<a href="{{R}}{item_url(s)}">{E(ITEMS[s][1]["name"])}, {E(ITEMS[s][1]["price"][0].lower()+ITEMS[s][1]["price"][1:])}</a>""" if s else ""}</li>' for t, d, s in steps)
+    first = [("draught-proofing","Stop cold air getting in around doors, windows, floors and the letterbox."),("loft-insulation","Bring a thin or bare loft up to 270 mm, with the hatch sealed."),
+             ("eco-check","Not sure what to do first? Get a ranked list with costs."),("epc","Selling or letting? We arrange the visit with an accredited assessor.")]
+    names = {"epc":"EPCs"}
+    fc = "".join(f'<a class="card pcard" href="{{R}}{item_url(x)}">{photo(SERVICE_PHOTO[x])}<div><h3>{E(names.get(x, ITEMS[x][1]["name"]))}</h3><p>{E(d)}</p><p class="price">{E(ITEMS[x][1]["price"])}</p></div></a>' for x, d in first)
+    proof = [("Prices up front","A guide price for almost every service"),("Written quotes","Agreed before any work starts"),("Registered waste carrier","Old materials taken away legally"),("A UK limited company",f'{SITE["legal_name"]}, no. {SITE["company_no"]}')]
     body = f'''
 <section class="home-hero"><div class="wrap"><div class="txt">
-<h1>Energy upgrades, building design and project management</h1>
-<p>We plan warmer homes, draw extensions and new builds, and manage the work through to handover. Most of what we do is remote, so we can help anywhere in the UK.</p>
-<div class="btn-row"><a class="btn btn-dark" href="{{R}}quote.html">Get a free quote</a><a class="btn btn-line" href="{{R}}retrofit-check.html">Try the home energy check</a></div></div>
-<img class="house" src="{{R}}assets/house.svg" alt="Section drawing of a house, with insulation, solar panels and a heat pump shown in green" width="398" height="300"></div></section>
-<section class="section"><div class="wrap"><h2>What do you need help with?</h2><div class="grid g4">{aud_cards()}</div></div></section>
-<section class="section energy"><div class="wrap"><div class="split"><div><h2>Upgrade your home in the right order</h2><p class="lead">{E(e["intro"])}</p></div><div class="btn-row"><a class="btn btn-light" href="{{R}}services/energy-upgrades.html">See all energy services</a></div></div>
+<h1>A warmer, less draughty home in London</h1>
+<p>We seal draughts, insulate lofts and help you work out what's worth doing next, with clear prices and a written quote. We also design extensions and manage building work.</p>
+<div class="btn-row"><a class="btn btn-dark" href="{{R}}quote.html">Get a free quote</a><a class="btn btn-line" href="{{R}}retrofit-check.html">Try the free energy check</a></div>
+<p class="small">Or call <a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a>. West London based, working across London and beyond.</p></div>
+{photo("london-terraces","hero-pic",True)}</div></section>
+<section class="proof"><div class="wrap">{"".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in proof)}</div></section>
+<section class="section"><div class="wrap"><h2>Popular places to start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p></div></section>
+<section class="section energy"><div class="wrap"><div class="split-even"><div><h2>Upgrade your home in the right order</h2><p class="lead">{E(e["intro"])}</p><div class="btn-row"><a class="btn btn-light" href="{{R}}services/energy-upgrades.html">See all energy services</a></div></div>
+<img class="house-panel" src="{{R}}assets/house.svg" alt="Section drawing of a house, with insulation, solar panels and a heat pump shown in green" width="398" height="300" loading="lazy"></div>
 <ol class="route">{st}</ol></div></section>
+<section class="section"><div class="wrap"><h2>Who we help</h2><div class="grid g4">{aud_cards()}</div></div></section>
+<section class="section alt"><div class="wrap split-even"><div><h2>The person behind it</h2><p class="lead">Tectora Projects was founded by Sam Heanon, a CAD technician with an HNC in Civil Engineering and six years on rail and tunnelling infrastructure projects.</p><p>We're a new company, so you deal directly with the person responsible for your job. You'll get straight answers, a written price and photos of the finished work.</p><p><a href="{{R}}about.html">More about us</a></p></div>{photo("rooftops")}</div></section>
 <section class="section"><div class="wrap"><h2>Our other services</h2><div class="grid g3">{"".join(map(cat_card, others))}{cat_card(CAT["ai-for-builders"])}</div>{quiet_strip()}</div></section>
-<section class="section alt"><div class="wrap split-even"><div><h2>Based in West London, working UK-wide</h2><p class="lead">Design, CAD, estimating, project paperwork and AI setup are done remotely, wherever you are. Surveys and on-site work cover the area outlined in red.</p>
+<section class="section alt"><div class="wrap split-even"><div><h2>Based in West London, working UK-wide</h2><p class="lead">Surveys and on-site work cover the area outlined in red. Design, CAD, estimating, project paperwork and AI setup are done remotely, wherever you are.</p>
 <label for="pc-home">Check your postcode for on-site work</label>{postcode_box("pc-home")}<p style="margin-top:16px"><a href="{{R}}areas/index.html">See every area we cover</a></p></div>
 <div id="map" class="small" data-base="{{R}}"></div></div></section>
 {f"""<section class="section"><div class="wrap"><h2>Projects and reviews</h2><div class="grid g3">{ph("Project photo or drawing, with a one-line summary.","ph-img")}{ph("Project photo or drawing. Your own house pack could be the first.","ph-img")}{ph("Real client review: first name, area, job type and a link to the original.","ph-img")}</div></div></section>""" if DRAFT else ""}
-<section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html(FAQ_GENERAL[:4])}<p><a href="{{R}}faq.html">More questions and answers</a></p></div></section>
-{cta_band()}'''
-    schema = {"@context":"https://schema.org","@type":"ProfessionalService","name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"],"telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png",
-        "areaServed":["London","United Kingdom"],"sameAs":[SITE[k] for k in ("facebook","instagram","linkedin") if known(k)],
-        "description":"Home energy upgrades, building design, CAD, estimating and project management. West London based, working across London and beyond, with remote services UK-wide."}
-    page("index.html", SITE["name"], "Home energy upgrades, EPC C plans, building design, CAD, estimating and project management. West London based, with remote services UK-wide.", body, "home", map_=True, schema=schema)
+<section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html([DETAIL["draught-proofing"]["faqs"][2], DETAIL["loft-insulation"]["faqs"][0], FAQ_GENERAL[2], FAQ_GENERAL[3]])}<p><a href="{{R}}faq.html">More questions and answers</a></p></div></section>
+{cta_band("Which room is the coldest?","Tell us, add a photo or two, and we'll reply with questions or a free written quote.")}'''
+    schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share.jpg",
+        "areaServed":[{"@type":"City","name":"London"},{"@type":"Country","name":"United Kingdom"}],"sameAs":[SITE[k] for k in ("facebook","instagram","linkedin") if known(k)],
+        "description":"Draught-proofing, loft insulation, home energy checks, EPC C plans, building design and project management. West London based, working across London and beyond, with remote services UK-wide."},
+        {"@type":"WebSite","url":SITE["url"]+"/","name":SITE["name"],"publisher":{"@id":BIZ}})
+    page("index.html", SITE["name"], "Draught-proofing from £250, loft insulation from £400, energy checks and EPC help across London and beyond. Clear prices and a written quote first.", body, "home", map_=True, schema=schema)
 
 def services():
     blocks = ""
@@ -353,11 +371,29 @@ def services():
             extra = '<section class="section alt"><div class="wrap split-even"><div><h2>Prefer to do it yourself, faster?</h2><p class="lead">We can also set up AI assistants in your own accounts to draft quotes, replies and paperwork for you to approve.</p></div><div class="btn-row"><a class="btn btn-dark" href="{R}services/ai-for-builders.html">See AI for builders</a></div></div></section>'
         elif c["slug"] == "cad":
             extra = f'<section class="section alt"><div class="wrap split-even"><div><h2>Need a drawing that isn\'t listed?</h2><p class="lead">Tell us what it\'s for and send whatever you have, even a photo of a sketch. If we can draw it, we\'ll give you a price. If it needs another specialist, we\'ll say so.</p><a class="btn btn-primary" href="{quote_link("{R}","Something else")}">Ask about a drawing</a></div><div><h3>What to send us</h3><ul class="tick"><li>Photos of the space, one from each corner</li><li>Wall lengths, ceiling height, doors and windows</li><li>Any old plans, sketches or estate agent floor plans</li><li>What you want to change, and when you need it</li></ul></div></div><div class="wrap">{ph("Two or three sample CAD drawings, such as pages from your own house.")}</div></section>'
-        page(f'services/{c["slug"]}.html', c["title"], c["short"],
-             hero(c["title"], c["intro"], crumbs(("Services","services/index.html"),(c["title"],"")), f'<div class="btn-row"><a class="btn btn-primary" href="{{R}}quote.html">Get a free quote</a></div>') +
+        t, dsc = SEO.get(c["slug"], (c["title"], c["short"]))
+        page(f'services/{c["slug"]}.html', t, dsc,
+             hero(c["title"], c["intro"], crumbs(("Services","services/index.html"),(c["title"],"")), f'<div class="btn-row"><a class="btn btn-primary" href="{{R}}quote.html">Get a free quote</a></div>', pic=CAT_PHOTO.get(c["slug"])) +
              f'<section class="section"><div class="wrap">{group_html(c)}<p class="note">Guide prices are typical starting points. You get a written quote before any work starts.</p></div></section>' + extra + cta_band(),
-             c["slug"] if c["slug"] == "energy-upgrades" else "services")
+             c["slug"] if c["slug"] in ("energy-upgrades","epcs-landlords") else "services",
+             schema=graph(crumb_schema(("Services","services/index.html"),(c["title"],f'services/{c["slug"]}.html'))))
         for i in c["items"]: service_page(c, i)
+
+BIZ = SITE["url"] + "/#business"
+def crumb_schema(*parts):
+    items = [("Home", "")] + list(parts)
+    return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":n,"name":t,"item":f'{SITE["url"]}/{u}'} for n, (t, u) in enumerate(items, 1)]}
+def graph(*x): return {"@context":"https://schema.org","@graph":list(x)}
+def service_schema(name, desc, path, mode="site"):
+    return {"@type":"Service","name":name,"description":desc,"url":f'{SITE["url"]}/{path}',"areaServed":"London" if mode in ("site","partly") else "United Kingdom",
+            "provider":{"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"]}}
+def blocks_html(blocks):
+    return "".join(f'<h2>{E(h)}</h2>' + "".join(f"<p>{E(x)}</p>" for x in ps) + (f'<ul class="tick">{"".join(f"<li>{E(x)}</li>" for x in ls)}</ul>' if ls else "") for h, ps, ls in blocks)
+def sources_html(src):
+    return f'<p class="note">Sources: {", ".join(f"""<a href="{u}" rel="noopener">{E(t)}</a>""" for t, u in src)}. Checked {datetime.date.fromisoformat(UPDATED):%B %Y}.</p>' if src else ""
+def guide_links(slug):
+    g = [x for x in GUIDES if slug in x["services"]]
+    return f'<p>Read more: {", ".join(f"""<a href="{{R}}guides/{x["slug"]}.html">{E(x["title"])}</a>""" for x in g)}.</p>' if g else ""
 
 def fee_table():
     return '<div class="table-wrap"><table class="table"><thead><tr><th>Value of the works</th><th>Our fee</th></tr></thead><tbody>' + "".join(f"<tr><td>{E(a)}</td><td><b>{E(b)}</b></td></tr>" for a, b in FEES) + "</tbody></table></div>"
@@ -371,18 +407,26 @@ def service_page(c, i):
     others = (same + [o for o in c["items"] if o is not i and o not in same])[:3]
     fees = i["note"] == "FEES"
     note = f'<p class="info">{E(i["note"])}</p>' if i["note"] and not fees else ""
-    body = f'''<section class="page-hero"><div class="wrap">{crumbs(("Services","services/index.html"),(c["title"],f'services/{c["slug"]}.html'),(i["name"],""))}
+    pic = SERVICE_PHOTO.get(i["slug"])
+    d = DETAIL.get(i["slug"])
+    detail = f'''<section class="section alt"><div class="wrap narrow prose">{blocks_html(d["blocks"])}</div></section>
+<section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html(d["faqs"])}{guide_links(i["slug"])}{sources_html(d["sources"])}</div></section>''' if d else ""
+    body = f'''{hero_open(pic)}{crumbs(("Services","services/index.html"),(c["title"],f'services/{c["slug"]}.html'),(i["name"],""))}
 <h1>{E(i["name"])}</h1><p>{E(i["desc"])}</p><div>{tag(i["mode"])}</div>
-<div class="btn-row"><a class="btn btn-primary" href="{quote_link("{R}", i["name"])}">Get a quote for this</a><a class="btn btn-ghost" href="https://wa.me/{SITE["wa"]}?text={quote("Hi, I'm interested in: " + i["name"])}">Ask on WhatsApp</a></div></div></section>
+<div class="btn-row"><a class="btn btn-primary" href="{quote_link("{R}", i["name"])}">Get a quote for this</a><a class="btn btn-ghost" href="https://wa.me/{SITE["wa"]}?text={quote("Hi, I'm interested in: " + i["name"])}">Ask on WhatsApp</a></div>{hero_close(pic)}
 <section class="section"><div class="wrap split-even top">
 <div><h2>What's included</h2><ul class="tick">{"".join(f"<li>{E(x)}</li>" for x in i["includes"])}</ul>
 <h3>Who it's for</h3><p>{E(i["who"])}</p>{note}</div>
 <div><div class="card"><h3>Guide price</h3><p class="bigprice">{E(i["price"])}</p>{fee_table() if fees else ""}<p class="note">Your written quote confirms the exact price before any work starts.</p>
 <h3>How it works</h3><ol class="plain">{"".join(f"<li>{E(h)}</li>" for h in HOW[i["mode"]])}</ol></div>
 {ph("Photo or sample drawing for this service.")}</div>
-</div></section>
+</div></section>{detail}
 <section class="section alt"><div class="wrap"><h2>Often booked with this</h2><div class="srows">{"".join(service_row(o["slug"]) for o in others)}</div></div></section>{cta_band()}'''
-    page(f'services/{c["slug"]}/{i["slug"]}.html', i["name"], i["desc"], body, "services")
+    path = f'services/{c["slug"]}/{i["slug"]}.html'
+    local = i["mode"] == "site" and "London" not in i["name"]
+    t, dsc = SEO.get(i["slug"], (i["name"] + (" in London" if local else ""), i["desc"]))
+    page(path, t, dsc, body, "services", schema=graph(service_schema(i["name"], i["desc"], path, i["mode"]),
+         crumb_schema(("Services","services/index.html"),(c["title"],f'services/{c["slug"]}.html'),(i["name"],path))))
 
 def ai_page():
     c = CAT["ai-for-builders"]
@@ -425,7 +469,7 @@ def ai_page():
 <button class="btn btn-dark" type="submit">Join the waiting list</button></form></div>
 </div></section>
 <section class="section alt"><div class="wrap narrow"><h2>Questions builders ask</h2>{faq_html(AI_FAQ)}</div></section>'''
-    page(f'services/{c["slug"]}.html', c["title"], "AI assistants for sole traders and small builders, set up in your own accounts to draft quotes, replies and invoices. Book a free 15-minute call.", body, c["slug"], schema=faq_schema(AI_FAQ))
+    page(f'services/{c["slug"]}.html', c["title"], "AI assistants for sole traders and small builders, set up in your own accounts to draft quotes, replies and invoices. Book a free 15-minute call.", body, c["slug"])
 
 def audiences():
     page("for/index.html","Who we help","Tectora Projects services for homeowners, landlords and agents, builders and trades, and small businesses.",
@@ -443,7 +487,7 @@ def areas():
 <div><h2>Do we cover you?</h2><p>Enter your postcode to check for on-site work. Design, CAD, estimating and AI setup are available UK-wide.</p>{postcode_box("pc-areas")}</div>
 <div><h3>London</h3><ul class="area-list">{lst("london")}</ul><h3 style="margin-top:20px">Beyond London</h3><ul class="area-list">{lst("outer")}</ul></div></div></section>{cta_band()}'''
     page("areas/index.html","Areas we cover","West London based, working across every London borough and beyond, with remote design, CAD and estimating UK-wide.", body, "areas", map_=True)
-    pick = ["eco-check","epc-c-plan","planning-pack","managing-works"]
+    pick = ["draught-proofing","loft-insulation","eco-check","epc-c-plan","planning-pack"]
     for n, z, towns in AREAS:
         tl = ", ".join(towns[:-1]) + " and " + towns[-1] if len(towns) > 1 else towns[0]
         body = hero(f"Energy upgrades, design and project management in {n}", f"For homeowners, landlords and businesses in {tl}.", crumbs(("Areas","areas/index.html"),(n,""))) + f'''
@@ -453,7 +497,7 @@ def areas():
 {ph(f"A local project or review from {E(n)}.")}</div>
 <div><div id="map" class="small" data-focus="{E(n)}" data-base="{{R}}"></div><label for="pc-area" style="margin-top:20px">Check your postcode</label>{postcode_box("pc-area")}</div></div></section>
 <section class="section alt"><div class="wrap"><h2>All our services</h2><div class="grid g3">{"".join(map(cat_card, CATS))}</div></div></section>{cta_band(f"Planning work in {n}?")}'''
-        page(f"areas/{slugify(n)}.html", f"Energy upgrades and design in {n}", f"Home energy upgrades, EPC C plans, planning drawings and project management in {tl}.", body, "areas", map_=True)
+        page(f"areas/{slugify(n)}.html", f"Energy upgrades and design in {n}", f"Home energy upgrades, EPC C plans, planning drawings and project management in {tl}.", body, "areas", map_=True, index=INDEX_AREAS)
 
 def quote_page():
     opts = "".join(f'<optgroup label="{E(c["title"])}">' + "".join(f'<option value="{E(i["name"])}">{E(i["name"])}</option>' for i in c["items"]) + '</optgroup>' for c in CATS)
@@ -507,13 +551,23 @@ def optional_pages():
     if DRAFT or SHOW_REVIEWS:
         page("reviews.html","Reviews","Client reviews of Tectora Projects.", hero("Reviews","Feedback from our clients.",crumbs(("Reviews",""))) +
              f'<section class="section"><div class="wrap"><div class="grid g3">{ph("Real review: quote, first name, area, job type and a link to the original.")*3}</div></div></section>' + cta_band())
-    if DRAFT or SHOW_NEWS:
-        page("news.html","Guides","Guides on energy upgrades, planning and EPC C.", hero("Guides","Practical advice on upgrading, extending and letting homes.",crumbs(("Guides",""))) +
-             f'<section class="section"><div class="wrap"><div class="grid g3">{ph("Guide: how to plan for EPC C before 2030.")}{ph("Guide: which energy upgrades to do first.")}{ph("Guide: do you need planning permission for a rear extension?")}</div></div></section>' + cta_band())
+
+def guides():
+    cards = "".join(f'<a class="card pcard" href="{{R}}guides/{g["slug"]}.html">{photo(g["photo"])}<div><h3>{E(g["title"])}</h3><p>{E(g["desc"])}</p><span class="more">Read the guide</span></div></a>' for g in GUIDES)
+    page("guides/index.html","Home energy guides","Plain guides to draught-proofing, loft insulation and EPC C for homeowners and landlords, with sources.",
+         hero("Guides","Straight answers on warmer homes, insulation and EPCs, with the sources shown.",crumbs(("Guides",""))) + f'<section class="section"><div class="wrap"><div class="grid g3">{cards}</div></div></section>' + cta_band(), "guides")
+    for g in GUIDES:
+        path = f'guides/{g["slug"]}.html'
+        body = hero(g["title"], g["desc"], crumbs(("Guides","guides/index.html"),(g["title"],"")), pic=g["photo"]) + f'''<section class="section"><div class="wrap narrow prose">{blocks_html(g["blocks"])}{sources_html(g["sources"])}<p class="note">General guidance, not advice on a particular home.</p></div></section>
+<section class="section alt"><div class="wrap"><h2>How we can help</h2><div class="srows">{"".join(map(service_row, g["services"]))}</div></div></section>''' + cta_band()
+        page(path, g["title"], g["desc"], body, "guides", schema=graph(
+            {"@type":"Article","headline":g["title"],"description":g["desc"],"image":f'{SITE["url"]}/assets/photos/{g["photo"]}.webp',"datePublished":UPDATED,"dateModified":UPDATED,"mainEntityOfPage":f'{SITE["url"]}/{path}',
+             "author":{"@type":"Organization","name":SITE["name"],"url":SITE["url"]+"/"},"publisher":{"@id":BIZ}},
+            crumb_schema(("Guides","guides/index.html"),(g["title"],path))))
 
 def faq_page():
     body = hero("Questions and answers","How we work, planning, payments, energy upgrades and EPCs.",crumbs(("Questions and answers",""))) + f'<section class="section"><div class="wrap narrow"><h2>How we work</h2>{faq_html(FAQ_GENERAL)}<h2 style="margin-top:40px">Energy upgrades and EPCs</h2>{faq_html(FAQ_RETROFIT)}<p>Asking about AI setup? See the <a href="{{R}}services/ai-for-builders.html">AI for builders</a> page.</p></div></section>' + cta_band("Still have a question?","Call, WhatsApp or send the form and we'll get back to you.")
-    page("faq.html","Questions and answers","Answers about quotes, planning permission, payments, retrofit funding and EPC C.", body, "faq", schema=None if DRAFT else faq_schema(FAQ_GENERAL+FAQ_RETROFIT))
+    page("faq.html","Questions and answers","Answers about quotes, planning permission, payments, retrofit funding and EPC C.", body, "faq")
 
 def energy_check():
     def q(name, label, opts):
@@ -581,15 +635,15 @@ def build():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(HERE, "assets"), os.path.join(OUT, "assets"))
-    for f in (home, services, ai_page, audiences, areas, quote_page, about, optional_pages, faq_page, energy_check, cost_guide, partners, legal): f()
+    for f in (home, services, ai_page, audiences, areas, quote_page, about, optional_pages, guides, faq_page, energy_check, cost_guide, partners, legal): f()
     if not DRAFT:
         for c, i in ITEMS.values():
             for o in i["old"]: redirect(f"services/{o}.html", item_url(i["slug"]))
         for o, new in REMOVED.items(): redirect(o, new)
         for o, new in OLD_CATS.items(): redirect(f"services/{o}.html", new)
         for o in ("projects.html", "reviews.html"): redirect(o, "about.html")
-        redirect("news.html", "faq.html")
-        sm = "".join(f"<url><loc>{SITE['url']}/{'' if p=='index.html' else p}</loc></url>" for p in dict.fromkeys(PAGES))
+        redirect("news.html", "guides/index.html")
+        sm = "".join(f"<url><loc>{SITE['url']}/{'' if p=='index.html' else p}</loc><lastmod>{UPDATED}</lastmod></url>" for p in dict.fromkeys(PAGES))
         write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
         write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}/sitemap.xml\n")
         write("CNAME", SITE["url"].replace("https://","") + "\n")
