@@ -32,6 +32,7 @@ SITE = dict(
     instagram="[Instagram page link]",
     linkedin="[LinkedIn page link]",
     booking_url="[booking calendar link]",
+    ga_id="G-0RV2F4N6DL",     # Google Analytics, public by design. Loads only after a visitor accepts cookies (see main.js)
     form_id="ewk4bbcio1x",   # public by design: it only lets a form send enquiries to us
 )
 SHOW_PROJECTS = False      # set True once real project photos are added to the Projects page
@@ -201,7 +202,7 @@ def footer(r):
 <div><h4>Contact</h4><ul><li><a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a></li><li><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></li><li><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp us</a></li><li><a href="{r}quote.html">Request a quote</a></li><li><a href="{r}areas/index.html">Areas we cover</a></li><li><a href="{r}about.html">About us</a></li>{extra}<li><a href="{r}partners.html">Join our trade network</a></li></ul></div>
 </div>
 <div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal}<br>
-<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a><br>Photos on this site are stock images and don't show our own projects.</div>
+<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Photos on this site are stock images and don't show our own projects.</div>
 </div></footer>
 <div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Get a quote</a></div>
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
@@ -221,7 +222,7 @@ def page(path, title, desc, body, active="", map_=False, schema=None, index=True
     leaflet_css = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">' if map_ else ""
     leaflet_js = (f'<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="{r}assets/areas.js"></script>') if map_ else ""
     sch = f'<script type="application/ld+json">{json.dumps(schema)}</script>' if schema else ""
-    robots = '<meta name="robots" content="noindex">' if DRAFT or not index or path in ("404.html", "thank-you.html") else ""
+    robots = '<meta name="robots" content="noindex">' if DRAFT or not index or path in ("404.html", "thank-you.html", "message-sent.html") else ""
     write(path, f'''<!DOCTYPE html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -232,8 +233,7 @@ def page(path, title, desc, body, active="", map_=False, schema=None, index=True
 <meta name="theme-color" content="#17241c">
 <link rel="icon" href="{r}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{r}assets/style.css">{leaflet_css}{sch}
-<!-- Analytics: paste the Cloudflare Web Analytics snippet here (cookie-free) -->
-</head><body{" data-draft" if DRAFT else ""}>
+</head><body{" data-draft" if DRAFT else f' data-ga="{SITE["ga_id"]}"'}>
 {header(r, active)}
 <main id="main">
 {body.replace("{R}", r)}
@@ -241,7 +241,7 @@ def page(path, title, desc, body, active="", map_=False, schema=None, index=True
 {footer(r)}
 <script src="{r}assets/coverage.js"></script>{leaflet_js}<script src="{r}assets/main.js"></script>
 </body></html>''')
-    if index and path not in ("404.html", "thank-you.html"): PAGES.append(path)
+    if index and path not in ("404.html", "thank-you.html", "message-sent.html"): PAGES.append(path)
 
 def redirect(old, new):
     """Keeps an old address working. GitHub Pages can't do real redirects, so this is an instant refresh."""
@@ -520,7 +520,7 @@ def quote_page():
 <div class="card" style="margin-top:20px"><h3>What happens next</h3><ol class="plain"><li>We read your enquiry and look at any photos</li><li>We call or message with questions</li><li>We visit, or review it remotely</li><li>You get a written quote</li></ol></div></aside>
 </div></section>'''
     page("quote.html","Request a quote","Request a free written quote for energy upgrades, design, CAD, estimating or project management.", body)
-    page("thank-you.html","Thank you","Your details have been sent.", hero("Thank you, we've got your details","We'll be in touch soon. If it's urgent, please call.") + f'<section class="section"><div class="wrap"><div class="btn-row"><a class="btn btn-dark" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a><a class="btn btn-primary" href="{{R}}index.html">Back to home</a></div></div></section>')
+    for sent in ("thank-you.html", "message-sent.html"): page(sent,"Thank you","Your details have been sent.", hero("Thank you, we've got your details","We'll be in touch soon. If it's urgent, please call.") + f'<section class="section"><div class="wrap"><div class="btn-row"><a class="btn btn-dark" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a><a class="btn btn-primary" href="{{R}}index.html">Back to home</a></div></div></section>')
 
 def about():
     cred = []
@@ -618,10 +618,11 @@ def legal():
 <h2>Who we are</h2><p>{who} Contact: <a href="mailto:{SITE["email"]}">{SITE["email"]}</a>.</p>
 <h2>What we collect</h2><p>We collect the details you type into our forms. For quotes, that means your name, contact details, postcode, project information and any files you upload. For AI setup calls and the waiting list, it means your name, contact details, trade, business size and what you'd like help with. Trade partners also give us details of their accreditations and insurance.</p>
 <h2>Why we use it</h2><p>We use enquiry and call details to reply, prepare quotes and carry out work you ask for. Our lawful basis is taking steps at your request before a contract, and our legitimate interest in running the business.</p><p>If you join the AI waiting list, we use your email address to tell you about that service. Our lawful basis is your consent, and you can withdraw it at any time by emailing us. We don't sell your data.</p>
-<h2>Who we share it with</h2><p>Our website host (GitHub Pages), our form delivery service (Forminit, which stores enquiries and any files you upload), our email provider (Google Workspace) and, where your project needs it, subcontractors and specialists working on it. Some of these providers may process data outside the UK under appropriate safeguards.</p>
+<h2>Who we share it with</h2><p>Our website host (GitHub Pages), our form delivery service (Forminit, which stores enquiries and any files you upload), our email provider (Google Workspace), Google Analytics if you accept its cookies, and, where your project needs it, subcontractors and specialists working on it. Some of these providers may process data outside the UK under appropriate safeguards.</p>
 <h2>How long we keep it</h2><p>Enquiries that don't go ahead are deleted within 12 months. Waiting list details are deleted when you ask, or after 12 months if we haven't worked together. Records of completed work are kept for up to 7 years for legal, tax and insurance purposes.</p>
 <h2>If we set up AI in your business</h2><p>We work inside accounts you own. Before we start, a separate written agreement sets out what data we can see, why, and when our access ends.</p>
-<h2>Cookies and maps</h2><p>This website doesn't use advertising or tracking cookies. Pages with a map load it from Cloudflare and OpenStreetMap, which receive your IP address in order to send it.</p>
+<h2 id="cookies">Cookies</h2><p>We only use Google Analytics if you accept it. Nothing from it loads until then, and the site and its forms work the same if you refuse.</p><p>If you accept, Google Analytics sets cookies whose names start with <code>_ga</code>, which last up to two years. If you reached us through a Google advert, cookies whose names start with <code>_gcl</code> may also be set, for up to 90 days. They tell us which pages people visit, how they found us, their device type and rough location, and whether a visit or advert led to an enquiry. We don't send Google what you type into our forms, and we don't use these cookies to show you personalised adverts. Google keeps the detailed records for up to 14 months. Our lawful basis is your consent.</p><p>Your answer is saved in your browser for six months, so we don't keep asking. To change it, choose "Cookie settings" at the bottom of any page. Refusing also deletes the Google cookies from this site. Google explains <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how it uses data from sites like ours</a>.</p>
+<h2>Maps</h2><p>Pages with a map load it from Cloudflare and OpenStreetMap, which receive your IP address in order to send it.</p>
 <h2>Your rights</h2><p>You can ask to see, correct or delete your data, or object to how we use it, by emailing us. You can also complain to the Information Commissioner's Office at <a href="https://ico.org.uk" rel="noopener">ico.org.uk</a>.</p></div></section>''')
     page("terms.html","Terms","Website terms of use for Tectora Projects.", hero("Terms","Website terms of use.") + f'''<section class="section"><div class="wrap prose">
 <h2>Website information</h2><p>Information and guide prices on this website are general and don't form an offer. Prices are confirmed only in a written quote.</p>

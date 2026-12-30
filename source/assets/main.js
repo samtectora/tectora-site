@@ -111,11 +111,56 @@
         // Trying again can't help if the enquiry itself was refused
         if(err.status>=400&&err.status<500&&err.status!==429){throw err;}
         return new Promise(function(done){setTimeout(done,6000);}).then(send);
-      }).then(function(){location.href='/thank-you.html';},function(err){
+      }).then(function(){
+        // Google Ads counts visits to /thank-you.html as quote requests, so sign-ups that aren't enquiries go to their own page
+        location.href=/partner|waiting/i.test((f.querySelector('[name=_subject]')||{}).value||'')?'/message-sent.html':'/thank-you.html';},function(err){
         delete f.dataset.busy;btn.disabled=false;btn.textContent=label;
         note.innerHTML=/FORMAT_EMAIL/.test(err.code||'')?'Please check your email address and send again.':'Sorry, something went wrong at our end. Please try again, or call us on <a href="tel:+447414554188">07414 554188</a>.';
       });
     });});}
+
+  // Cookie choice. Nothing from Google loads unless the visitor accepts, and the answer is asked for again after six months.
+  var GA=document.body.getAttribute('data-ga'),KEY='tectora-cookies';
+  if(GA){
+    var saved=function(){try{var c=JSON.parse(localStorage.getItem(KEY));return c&&Date.now()-c.t<15778800000?c.v:'';}catch(e){return '';}};
+    var save=function(v){try{localStorage.setItem(KEY,JSON.stringify({v:v,t:Date.now()}));}catch(e){}};
+    var gtag=function(){window.dataLayer.push(arguments);};
+    var allow=function(on){var g=on?'granted':'denied';return {analytics_storage:g,ad_storage:g,ad_user_data:g,ad_personalization:'denied'};};
+    var start=function(){
+      window['ga-disable-'+GA]=false;
+      if(window.TECTORA_GA===undefined){
+        window.dataLayer=window.dataLayer||[];
+        gtag('consent','default',allow(true));
+        gtag('js',new Date());
+        gtag('config',GA,{allow_google_signals:false,allow_ad_personalization_signals:false});
+        var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA;document.head.appendChild(s);
+      }else if(!window.TECTORA_GA){gtag('consent','update',allow(true));}
+      window.TECTORA_GA=true;
+    };
+    var stop=function(){
+      if(window.TECTORA_GA){window['ga-disable-'+GA]=true;gtag('consent','update',allow(false));window.TECTORA_GA=false;}
+      document.cookie.split(';').forEach(function(c){
+        var k=c.split('=')[0].trim();if(!/^_(ga|gcl|gid)/.test(k)){return;}
+        var h=location.hostname.split('.');
+        document.cookie=k+'=;path=/;max-age=0';
+        while(h.length>1){document.cookie=k+'=;path=/;max-age=0;domain=.'+h.join('.');h.shift();}
+      });
+    };
+    var ask=function(focus){
+      var old=document.querySelector('.cookies');if(old){old.remove();}
+      var box=document.createElement('section'),now=saved();box.className='cookies';box.setAttribute('aria-label','Cookies');box.tabIndex=-1;
+      box.innerHTML='<p><strong>Can we use analytics cookies?</strong> Google Analytics would show us how people use this site and whether our adverts lead to enquiries. The site works the same either way. <a href="/privacy.html#cookies">Read more</a></p>'+(now?'<p>You '+(now==='yes'?'accepted':'refused')+' last time.</p>':'')+'<div><button type="button" class="btn btn-dark btn-sm" data-c="yes">Accept</button><button type="button" class="btn btn-dark btn-sm" data-c="no">Refuse</button></div>';
+      box.addEventListener('click',function(e){
+        var v=e.target.getAttribute('data-c');if(!v){return;}
+        save(v);box.remove();if(v==='yes'){start();}else{stop();}
+        if(focus){focus.focus();}
+      });
+      document.body.insertBefore(box,document.body.firstChild);
+      if(focus){box.focus();}
+    };
+    document.querySelectorAll('[data-cookies]').forEach(function(b){b.hidden=false;b.addEventListener('click',function(){ask(b);});});
+    var choice=saved();if(choice==='yes'){start();}else if(!choice){ask();}
+  }
 
   // Draft preview only: forms are not sent
   if(document.body.hasAttribute('data-draft')){document.querySelectorAll('form[action]').forEach(function(f){f.addEventListener('submit',function(e){

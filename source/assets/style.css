@@ -323,3 +323,10 @@ footer.site a{overflow-wrap:anywhere}
 @media (max-width:980px){nav.main{position:absolute;inset:74px 0 auto 0;height:calc(100dvh - 74px)}.drop{background:none}}
 .leaflet-tile-pane{filter:grayscale(.85) opacity(.75)}
 .form-note:not(:empty){margin-top:16px;background:var(--soft);border-radius:10px;padding:16px 18px}.form-note .btn-row{margin:12px 0}
+
+/* Cookie choice */
+.cookies{position:fixed;left:20px;bottom:20px;z-index:70;width:min(430px,calc(100% - 40px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 34px rgba(0,0,0,.2);padding:18px 20px;font-size:.95rem}
+.cookies p{margin:0 0 .8em}.cookies div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cookies .btn{justify-content:center;min-height:44px}
+@media (max-width:760px){.cookies{left:10px;right:10px;bottom:56px;width:auto;padding:14px 16px;font-size:.9rem}}
+.linkish{background:none;border:0;padding:0;font:inherit;color:#e7efee;cursor:pointer}.linkish:hover{color:var(--mint)}
+@media print{.cookies{display:none}}

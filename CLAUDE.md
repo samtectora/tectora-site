@@ -61,7 +61,7 @@ Old Squarespace default records were already deleted. Expect a few hours of cach
 ## Forms
 - The quote form (`quote.html`), trade-partner form (`partners.html`), and the AI call and waiting-list forms (`services/ai-for-builders.html`) all send to one **Forminit** form (`https://forminit.com/f/<form_id>`), and the `enquiry` field says which form it was. Free plan: 250 enquiries a month, 25 MB of files each, 100 MB stored in total. Every enquiry is also saved in Sam's Forminit account. It replaced FormSubmit, which kept failing in December 2026.
 - `form_id` in `SITE` is meant to be public. The public build stops if it is missing.
-- `main.js` renames fields to Forminit's `fi-<type>-<name>` format, retries once if there's no answer, and opens `/thank-you.html` only when Forminit confirms the enquiry. Otherwise the visitor keeps what they typed and sees a short apology with the phone number. Sam doesn't want wording that doubts whether an enquiry arrived, or that pushes people to WhatsApp or email.
+- `main.js` renames fields to Forminit's `fi-<type>-<name>` format, retries once if there's no answer, and opens the thank-you page only when Forminit confirms the enquiry. Otherwise the visitor keeps what they typed and sees a short apology with the phone number. Sam doesn't want wording that doubts whether an enquiry arrived, or that pushes people to WhatsApp or email.
 - The Forminit form must be in Public mode, with a published workflow step that emails info@. Its emails come from `notifications@forminit-mail.com`.
 - The quote form pre-selects the service from `?service=` and accepts up to 3 photo or PDF files.
 
@@ -78,11 +78,17 @@ Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "
 - Photos in `assets/photos` are free Pexels stock (numbers in `PHOTOS`). The footer says they don't show our projects. Change that line when real photos go in, and never caption stock as our work.
 - `assets/share.jpg` shows when a link is shared.
 
+## Analytics and cookies (December 2026)
+- `ga_id` in `SITE` is Sam's Google Analytics ID. `main.js` asks every new visitor to accept or refuse, and nothing from Google loads before they accept. UK rules need that consent, because the data is also used to measure adverts. Keep both buttons looking the same, and keep "Cookie settings" in the footer.
+- Sam's Google Ads setup already counts any page view starting `/thank-you.html` as a "Request quote" conversion, so don't rename that page. Quote and AI call forms end there; the waiting list and trade-partner forms end on `/message-sent.html`, so they aren't counted.
+- Never send Google what people type. Its automatic user-provided data setting is on in Sam's Google account; tests on 30 December 2026 showed no typed details sent, because conversions fire only on the thank-you page. Check again if a conversion is ever added to a page with a form.
+- If anything else that sets cookies is added, change the notice and the privacy page too, and ask again by changing `KEY` in `main.js`.
+
 ## Outstanding items (Sam to supply, or to do)
 - Registered office (Sam to confirm it can be public; UK company websites must show it), ICO number, waste carrier number and insurance details (all `[ ... ]` in `SITE`)
 - Photos of his work, a profile photo of Sam, and real reviews with their links (Google, Checkatrade, MyBuilder)
 - Instagram and LinkedIn links (Facebook is set)
 - Check guide prices against 3–5 local competitors; Sam to proof-read the About biography
-- Booking calendar embed (`booking_url` in `SITE`, used on the AI page); Cloudflare Web Analytics snippet (placeholder comment in `<head>`)
+- Booking calendar embed (`booking_url` in `SITE`, used on the AI page)
 - UK IPO trademark search for "Tectora" (never done)
 - Fill in the `SITE` values and rebuild
