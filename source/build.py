@@ -316,7 +316,7 @@ def home():
              ("Hand over","You get photos, receipts and any certificates in one pack.","")]
     st = "".join(f'<li><h3>{t}</h3><p>{d}</p>{f"""<a href="{{R}}{item_url(s)}">{E(ITEMS[s][1]["name"])}, {E(ITEMS[s][1]["price"][0].lower()+ITEMS[s][1]["price"][1:])}</a>""" if s else ""}</li>' for t, d, s in steps)
     first = [("draught-proofing","Stop cold air getting in around doors, windows, floors and the letterbox."),("loft-insulation","Bring a thin or bare loft up to 270 mm, with the hatch sealed."),
-             ("eco-check","Not sure what to do first? Get a ranked list with costs."),("epc","Selling or letting? We arrange the visit with an accredited assessor.")]
+             ("eco-check","Not sure what to do first? Get a ranked list with costs."),("epc","Selling or letting? Get your energy certificate at a fixed price.")]
     names = {"epc":"EPCs"}
     fc = "".join(f'<a class="card pcard" href="{{R}}{item_url(x)}">{photo(SERVICE_PHOTO[x])}<div><h3>{E(names.get(x, ITEMS[x][1]["name"]))}</h3><p>{E(d)}</p><p class="price">{E(ITEMS[x][1]["price"])}</p></div></a>' for x, d in first)
     proof = [("Prices up front","A guide price for almost every service"),("Written quotes","Agreed before any work starts"),("Registered waste carrier","Old materials taken away legally"),("A UK limited company",f'{SITE["legal_name"]}, no. {SITE["company_no"]}')]

@@ -9,7 +9,7 @@ def S(slug, name, mode, price, desc, includes, who, group="", note="", old=()):
 REQ = "Price on request"
 H = "£35–£45 an hour"
 L = "These are layout drawings, not building regulations drawings. A structural engineer must confirm any wall removal, and some work needs building control or planning approval. We'll tell you if yours is likely to."
-N_EPC = "EPCs can only be produced and lodged by an accredited domestic energy assessor, so we arrange yours with one. We'll confirm availability, who will carry out the assessment and the fixed price before you book."
+N_EPC = "Tell us about the property and when you need the certificate. We'll confirm availability and the fixed price before you book."
 N_RETRO = "Retrofit assessments and coordination are carried out only by people who hold the right qualification. We'll confirm who that is, and their scheme membership, before you commit."
 N_INST = "Specialist and grant-funded measures are installed by certified installers, such as TrustMark or MCS registered firms, which we appoint and coordinate."
 N_ABROAD = "For projects outside the UK, a local survey, local structural and services design, and a locally licensed professional to check and submit the drawings are arranged separately."
@@ -48,11 +48,11 @@ CATS = [
      ["Accessible hot water pipes lagged","Cylinder jacket fitted where suitable","Reflective panels behind radiators on outside walls"],"Anyone booking another on-site job.","Quick wins"),
   ]),
  dict(slug="epcs-landlords", title="EPCs and landlord services", nav="EPCs & landlords", icon="epc",
-  short="EPCs through accredited assessors, the cheapest sensible route to band C, and compliance dates kept in one place.",
+  short="EPCs for sales and lettings, the cheapest sensible route to band C, and compliance dates kept in one place.",
   intro="Rented homes in England and Wales are due to need the new EPC C standard by 1 October 2030. We help landlords and agents find out where each property stands, plan the work and keep the paperwork straight.",
   groups=[("EPCs and band C",""),("Portfolios and agents","For landlords with several homes, and the agents who manage them."),("Between tenancies","Work done while the property is empty.")],
   items=[
-   S("epc","Energy Performance Certificate (EPC)","site","£65–£95","Need an EPC to sell or let a property? We arrange the survey with an accredited domestic energy assessor and keep you updated.",
+   S("epc","Energy Performance Certificate (EPC)","site","£65–£95","Need an EPC to sell or let a property? Send us the property details and we'll confirm the price and the next available date.",
      ["Visit of around an hour for a typical home","Existing upgrades checked against evidence","Certificate lodged on the national register","A short explanation of what would improve the rating"],"Landlords, home sellers, letting agents and estate agents.","EPCs and band C",N_EPC),
    S("epc-c-plan","EPC C plan","partly","£295–£595","The most cost-effective route from your current rating to band C, costed and in the right order.",
      ["Current rating and evidence checked","Costed route to band C","Alternative route compared, on Standard and Full plans","Schedule of works, on Standard and Full plans","Three installer quotes, on the Full plan"],"Private landlords and letting agents.","EPCs and band C","Ratings in a plan are modelled, not guaranteed. The final rating is set by the EPC carried out after the work.",old="retrofit/epc-c"),
