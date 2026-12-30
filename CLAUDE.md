@@ -74,7 +74,7 @@ Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "
 - Aim: first paying customers for draught-proofing, loft insulation, the Eco Check and EPCs, in London and beyond. The home page, menu and page titles lead with these.
 - `SEO` in guides.py holds the titles and descriptions Google shows. `DETAIL` holds the longer service pages, `GUIDES` the articles. Every figure has a source; re-check them yearly and change `UPDATED`.
 - The 46 area pages are nearly identical, which Google's doorway page rules warn against. They are `noindex` and out of the sitemap (`INDEX_AREAS`). Only show one to Google once it has real local content, such as a job done there.
-- EPCs are offered simply as a Tectora service (Sam, 30 December 2026). Sam will do them personally once accredited, expected by the end of February 2027, and takes no EPC jobs before then. Don't mention a third party or separate assessor, and don't state or imply that Sam or Tectora is accredited until that's true. Keep "we confirm availability before you book".
+- EPCs are offered simply as a Tectora service. Don't mention a third party or separate assessor, and follow the accreditation rule above. Keep "we confirm availability before you book". Background is in project memory (website.md).
 - Photos in `assets/photos` are free Pexels stock (numbers in `PHOTOS`). The footer says they don't show our projects. Change that line when real photos go in, and never caption stock as our work.
 - `assets/share.jpg` shows when a link is shared.
 
