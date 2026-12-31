@@ -76,8 +76,8 @@ Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "
 - The 46 area pages are nearly identical, which Google's doorway page rules warn against. They are `noindex` and out of the sitemap (`INDEX_AREAS`). Only show one to Google once it has real local content, such as a job done there.
 - EPCs are offered simply as a Tectora service. Don't mention a third party or separate assessor, and follow the accreditation rule above. Keep "we confirm availability before you book". Background is in project memory (website.md).
 - Photos in `assets/photos` are free Pexels stock (numbers in `PHOTOS`). The footer says they don't show our projects. Change that line when real photos go in, and never caption stock as our work.
-- The home page picture, `thermal-terrace.webp`, is a thermal-style illustration made from the `london-terraces` photo (Sam, 31 December 2026). It isn't a real reading, so keep its caption. Swap it for a real thermal image when Sam has one.
-- `assets/share-thermal.jpg` shows when a link is shared, and has "Thermal-style illustration" written on it. Give a new picture a new file name, because apps remember the old one. `share.jpg` is the earlier version, kept for links already shared.
+- The home page picture, `thermal-terrace.webp`, is a thermal-style illustration made from the `london-terraces` photo (Sam, 31 December 2026). Sam asked for no caption, so the footer line and the alt text say it's an illustration. Never describe it as a real reading. Swap it for a real thermal image when Sam has one.
+- `assets/share-home.jpg` shows when a link is shared. Give a new picture a new file name, because apps remember the old one. `share.jpg` is the earlier version, kept for links already shared.
 
 ## Analytics and cookies (December 2026)
 - `ga_id` in `SITE` is Sam's Google Analytics ID. `main.js` asks every new visitor to accept or refuse, and nothing from Google loads before they accept. UK rules need that consent, because the data is also used to measure adverts. Keep both buttons looking the same, and keep "Cookie settings" in the footer.

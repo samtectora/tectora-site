@@ -202,7 +202,7 @@ def footer(r):
 <div><h4>Contact</h4><ul><li><a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a></li><li><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></li><li><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp us</a></li><li><a href="{r}quote.html">Request a quote</a></li><li><a href="{r}areas/index.html">Areas we cover</a></li><li><a href="{r}about.html">About us</a></li>{extra}<li><a href="{r}partners.html">Join our trade network</a></li></ul></div>
 </div>
 <div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal}<br>
-<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Pictures on this site are stock photos or illustrations and don't show our own projects.</div>
+<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Pictures on this site are stock photos or illustrations, including the thermal-style home page picture, and don't show our own projects.</div>
 </div></footer>
 <div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Get a quote</a></div>
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
@@ -229,7 +229,7 @@ def page(path, title, desc, body, active="", map_=False, schema=None, index=True
 <title>{E(full_title)}</title>
 <meta name="description" content="{E(desc)}">{robots}
 <link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:locale" content="en_GB"><meta property="og:image" content="{SITE["url"]}/assets/share-thermal.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tectora Projects: warmer, less draughty homes in London, with a thermal-style illustration of a Victorian terrace"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:locale" content="en_GB"><meta property="og:image" content="{SITE["url"]}/assets/share-home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tectora Projects: warmer, less draughty homes in London, with a thermal-style illustration of a Victorian terrace"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17241c">
 <link rel="icon" href="{r}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{r}assets/style.css">{leaflet_css}{sch}
@@ -326,7 +326,7 @@ def home():
 <p>We seal draughts, insulate lofts and help you work out what's worth doing next, with clear prices and a written quote. We also design extensions and manage building work.</p>
 <div class="btn-row"><a class="btn btn-dark" href="{{R}}quote.html">Get a free quote</a><a class="btn btn-line" href="{{R}}retrofit-check.html">Try the free energy check</a></div>
 <p class="small">Or call <a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a>. West London based, working across London and beyond.</p></div>
-<figure class="hero-fig">{photo("thermal-terrace","hero-pic",True)}<figcaption>Thermal-style illustration, not a real survey. The brighter areas are where older homes often lose heat.</figcaption></figure></div></section>
+{photo("thermal-terrace","hero-pic",True)}</div></section>
 <section class="proof"><div class="wrap">{"".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in proof)}</div></section>
 <section class="section"><div class="wrap"><h2>Popular places to start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p></div></section>
 <section class="section energy"><div class="wrap"><div class="split-even"><div><h2>Upgrade your home in the right order</h2><p class="lead">{E(e["intro"])}</p><div class="btn-row"><a class="btn btn-light" href="{{R}}services/energy-upgrades.html">See all energy services</a></div></div>
@@ -341,7 +341,7 @@ def home():
 {f"""<section class="section"><div class="wrap"><h2>Projects and reviews</h2><div class="grid g3">{ph("Project photo or drawing, with a one-line summary.","ph-img")}{ph("Project photo or drawing. Your own house pack could be the first.","ph-img")}{ph("Real client review: first name, area, job type and a link to the original.","ph-img")}</div></div></section>""" if DRAFT else ""}
 <section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html([DETAIL["draught-proofing"]["faqs"][2], DETAIL["loft-insulation"]["faqs"][0], FAQ_GENERAL[2], FAQ_GENERAL[3]])}<p><a href="{{R}}faq.html">More questions and answers</a></p></div></section>
 {cta_band("Which room is the coldest?","Tell us, add a photo or two, and we'll reply with questions or a free written quote.")}'''
-    schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share-thermal.jpg",
+    schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share-home.jpg",
         "areaServed":[{"@type":"City","name":"London"},{"@type":"Country","name":"United Kingdom"}],"sameAs":[SITE[k] for k in ("facebook","instagram","linkedin") if known(k)],
         "description":"Draught-proofing, loft insulation, home energy checks, EPC C plans, building design and project management. West London based, working across London and beyond, with remote services UK-wide."},
         {"@type":"WebSite","url":SITE["url"]+"/","name":SITE["name"],"publisher":{"@id":BIZ}})
