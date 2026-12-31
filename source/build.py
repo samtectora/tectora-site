@@ -202,7 +202,7 @@ def footer(r):
 <div><h4>Contact</h4><ul><li><a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a></li><li><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></li><li><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp us</a></li><li><a href="{r}quote.html">Request a quote</a></li><li><a href="{r}areas/index.html">Areas we cover</a></li><li><a href="{r}about.html">About us</a></li>{extra}<li><a href="{r}partners.html">Join our trade network</a></li></ul></div>
 </div>
 <div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal}<br>
-<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Pictures on this site are stock photos or illustrations, including the thermal-style home page picture, and don't show our own projects.</div>
+<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Photos on this site are stock images and don't show our own projects.</div>
 </div></footer>
 <div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Get a quote</a></div>
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
