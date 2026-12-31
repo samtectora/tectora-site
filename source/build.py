@@ -9,6 +9,7 @@ import datetime, html, json, os, shutil, sys
 from urllib.parse import quote
 from content import CATS, FEES, OLD_CATS, REFER_OUT, AUDIENCES, REMOVED, AI_JOBS, AI_STEPS, AI_RULES, AI_FAQ
 from guides import PHOTOS, CAT_PHOTO, SERVICE_PHOTO, SEO, DETAIL, GUIDES, UPDATED
+from landing import LANDING
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DRAFT = "--draft" in sys.argv
@@ -186,11 +187,7 @@ def footer(r):
     soc = "".join(f'<a href="{SITE[k.lower()]}" aria-label="{k}" rel="noopener">{v}</a>' for k, v in SOC.items() if known(k.lower()))
     todo = [k for k in SOC if not known(k.lower())]
     soc_note = f'<p><mark class="todo">[{" and ".join(todo)} links, once the pages exist]</mark></p>' if DRAFT and todo else ""
-    legal = f'{E(SITE["name"])} is a trading name of {E(SITE["legal_name"])}'
-    if show("company_no"): legal += f', registered in England and Wales, company no. {val("company_no")}'
-    legal += "."
-    if show("reg_office"): legal += f' Registered office: {val("reg_office")}.'
-    if show("ico_no"): legal += f' ICO registration: {val("ico_no")}.'
+    legal = legal_line()
     extra = "".join(f'<li><a href="{r}{u}">{t}</a></li>' for u, t, on in [("projects.html","Projects",SHOW_PROJECTS),("reviews.html","Reviews",SHOW_REVIEWS),("guides/index.html","Guides",True)] if on or DRAFT)
     return f'''<footer class="site"><div class="wrap">
 <div class="foot-grid">
@@ -208,13 +205,34 @@ def footer(r):
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
 <button class="to-top" aria-label="Back to top">↑</button>'''
 
+def legal_line():
+    s = f'{E(SITE["name"])} is a trading name of {E(SITE["legal_name"])}'
+    if show("company_no"): s += f', registered in England and Wales, company no. {val("company_no")}'
+    s += "."
+    if show("reg_office"): s += f' Registered office: {val("reg_office")}.'
+    if show("ico_no"): s += f' ICO registration: {val("ico_no")}.'
+    return s
+
+# Advert pages have no menu, so the only things to do are fill in the form, call or message
+def landing_header(r):
+    draft = '<div class="draft-bar">Draft preview. Forms here don\'t send.</div>' if DRAFT else ""
+    return f'''<a class="skip" href="#main">Skip to content</a>{draft}
+<header class="site"><div class="wrap"><a class="logo" href="{r}index.html"><img src="{r}assets/logo.png" alt="Tectora Projects" width="183" height="52"></a>
+<a class="btn btn-dark btn-sm wide-only" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></div></header>'''
+def landing_footer(r, x):
+    wa = f'https://wa.me/{SITE["wa"]}?text={quote("Hi, I would like to ask about: " + x["name"])}'
+    return f'''<footer class="site slim"><div class="wrap"><div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal_line()}<br>
+<a href="mailto:{SITE["email"]}">{SITE["email"]}</a> · <a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Photos on this site are stock images and don't show our own projects.</div></div></footer>
+<div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="{wa}" rel="noopener">WhatsApp</a><a class="q" href="#check">{E(x["button"])}</a></div>
+<a class="wa-float" href="{wa}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>'''
+
 PAGES = []
 def write(path, doc):
     dest = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "w", encoding="utf-8") as f: f.write(doc)
 
-def page(path, title, desc, body, active="", map_=False, schema=None, index=True):
+def page(path, title, desc, body, active="", map_=False, schema=None, index=True, landing=None):
     depth = path.count("/")
     r = "/" if path == "404.html" and not DRAFT else "../" * depth
     full_title = f"{title} | {SITE['name']}" if title != SITE["name"] else "Draught-proofing, insulation and energy upgrades in London | Tectora Projects"
@@ -234,11 +252,11 @@ def page(path, title, desc, body, active="", map_=False, schema=None, index=True
 <link rel="icon" href="{r}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{r}assets/style.css">{leaflet_css}{sch}
 </head><body{" data-draft" if DRAFT else f' data-ga="{SITE["ga_id"]}"'}>
-{header(r, active)}
+{landing_header(r) if landing else header(r, active)}
 <main id="main">
 {body.replace("{R}", r)}
 </main>
-{footer(r)}
+{landing_footer(r, landing) if landing else footer(r)}
 <script src="{r}assets/coverage.js"></script>{leaflet_js}<script src="{r}assets/main.js"></script>
 </body></html>''')
     if index and path not in ("404.html", "thank-you.html", "message-sent.html"): PAGES.append(path)
@@ -328,7 +346,7 @@ def home():
 <p class="small">Or call <a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a>. West London based, working across London and beyond.</p></div>
 {photo("thermal-terrace","hero-pic",True)}</div></section>
 <section class="proof"><div class="wrap">{"".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in proof)}</div></section>
-<section class="section"><div class="wrap"><h2>Popular places to start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p></div></section>
+<section class="section"><div class="wrap"><h2>Popular places to start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p><div class="grid g2" style="margin-top:34px">{start_cards()}</div></div></section>
 <section class="section energy"><div class="wrap"><div class="split-even"><div><h2>Upgrade your home in the right order</h2><p class="lead">{E(e["intro"])}</p><div class="btn-row"><a class="btn btn-light" href="{{R}}services/energy-upgrades.html">See all energy services</a></div></div>
 <img class="house-panel" src="{{R}}assets/house.svg" alt="Section drawing of a house, with insulation, solar panels and a heat pump shown in green" width="398" height="300" loading="lazy"></div>
 <ol class="route">{st}</ol></div></section>
@@ -476,8 +494,9 @@ def audiences():
          hero("Who we help","Choose the one that sounds like you to see the services that fit.",crumbs(("Who we help",""))) + f'<section class="section"><div class="wrap"><div class="grid g4">{aud_cards()}</div></div></section>' + cta_band(), "for")
     for x in AUDIENCES:
         g = "".join(f'<div class="sgroup"><div><h2>{E(t)}</h2></div><div class="srows">{"".join(map(service_row, sl))}</div></div>' for t, sl in x["groups"])
+        start = {"homeowners":start_cards(["warmer-homes.html"]),"landlords-agents":start_cards(["landlord-epc-c.html"])}.get(x["slug"],"")
         page(f'for/{x["slug"]}.html', x["h1"], x["line"], hero(x["h1"], x["line"], crumbs(("Who we help","for/index.html"),(x["title"],"")), '<div class="btn-row"><a class="btn btn-primary" href="{R}quote.html">Get a free quote</a><a class="btn btn-ghost" href="{R}services/index.html">See all services</a></div>') +
-             f'<section class="section"><div class="wrap">{g}{ph("A short review or project from this type of client.")}</div></section>' + cta_band(), "for")
+             f'<section class="section"><div class="wrap">{start}{g}{ph("A short review or project from this type of client.")}</div></section>' + cta_band(), "for")
 
 def areas():
     lst = lambda z: "".join(f'<li><a href="{{R}}areas/{slugify(n)}.html">{E(n)}</a></li>' for n, zz, t in AREAS if zz == z)
@@ -543,6 +562,33 @@ def about():
 <div><h3>Paperwork done properly</h3><p>Drawings, certificates and warranties in one pack at the end.</p></div></div></div></section>
 <section class="section"><div class="wrap narrow"><h2>Company details</h2><table class="table stack"><tbody>{"".join(f"<tr><td><b>{a}</b></td><td>{b}</td></tr>" for a, b in cred)}</tbody></table></div></section>{cta_band()}'''
     page("about.html","About us","Tectora Projects was founded by CAD technician Sam Heanon to bring energy upgrades, building design and project management together.", body, "about")
+
+def plain_table(head, rows, total=False):
+    return '<div class="table-wrap"><table class="table"><thead><tr>' + "".join(f'<th scope="col">{E(h)}</th>' for h in head) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in row) + "</tr>" for row in rows) + "</tbody></table></div>"
+
+def landing_pages():
+    for x in LANDING:
+        k, label, opts = x["extra"]; w, p, ex = x["why"], x["price"], x["example"]
+        form = f'''{form_open("landing", x["subject"])}<input type="hidden" name="service" value="{E(x["name"])}">
+<h2>{E(x["form_title"])}</h2><p class="note">Free to ask. We'll call or message you back.</p>
+{field("name","Your name",'type="text" autocomplete="name"')}{field("phone","Phone",'type="tel" autocomplete="tel"')}
+{field("email","Email (optional)",'type="email" autocomplete="email"',req=False)}{field("postcode","Postcode of the property",'type="text" autocomplete="postal-code"')}
+{select(k,label,opts)}{consent("consent","I agree to Tectora Projects using these details to respond to my enquiry.")}
+<button class="btn btn-primary wide" type="submit">{E(x["button"])}</button></form>'''
+        example = f'''<section class="section"><div class="wrap narrow"><h2>{E(ex["title"])}</h2><p class="lead">{E(ex["lead"])}</p><p class="info"><b>{E(ex["tag"])}</b></p>{plain_table(ex["head"],ex["rows"])}<p class="note">{E(ex["note"])}</p></div></section>''' if ex else ""
+        body = f'''<section class="home-hero landing"><div class="wrap"><div class="txt"><h1>{E(x["h1"])}</h1><p>{E(x["sub"])}</p>
+<div class="btn-row"><a class="btn btn-dark" href="#check">{E(x["button"])}</a></div><p class="small">{E(SITE["area_line"])}.</p><ul class="tick wide-only">{"".join(f"<li>{E(t)}</li>" for t in x["points"])}</ul></div><div id="check">{form}</div></div></section>
+<section class="section energy"><div class="wrap"><h2>{E(x["steps_title"])}</h2><ol class="route three">{"".join(f"<li><h3>{E(a)}</h3><p>{E(b)}</p></li>" for a, b in x["steps"])}</ol></div></section>
+<section class="section"><div class="wrap split-even"><div><h2>{E(w["title"])}</h2>{"".join(f"<p>{E(t)}</p>" for t in w["ps"])}<ul class="tick">{"".join(f"<li>{E(t)}</li>" for t in w["ls"])}</ul></div>{photo(w["photo"])}</div></section>
+<section class="section alt"><div class="wrap narrow"><h2>{E(p["title"])}</h2><p class="lead">{E(p["lead"])}</p>{plain_table(p["head"],p["rows"])}<p class="note">{E(p["note"])}</p></div></section>
+{example}
+<section class="section{"" if not ex else " alt"}"><div class="wrap narrow"><h2>Common questions</h2>{faq_html(x["faqs"])}{sources_html(x["sources"])}</div></section>
+<section class="section energy"><div class="wrap narrow"><h2>{E(x["end"][0])}</h2><p class="lead">{E(x["end"][1])}</p><div class="btn-row"><a class="btn btn-light" href="#check">{E(x["button"])}</a><a class="btn btn-ghost" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></div></div></section>'''
+        page(x["path"], x["title"], x["desc"], body, index=False, landing=x)
+
+def start_cards(paths=None):
+    """Links to the advert pages, used on the home page and the matching "who we help" pages."""
+    return "".join(f'<a class="card start" href="{{R}}{x["path"]}"><h3>{E(x["card"][0])}</h3><p>{E(x["card"][1])}</p><span class="more">{E(x["button"])}</span></a>' for x in LANDING if not paths or x["path"] in paths)
 
 def optional_pages():
     if DRAFT or SHOW_PROJECTS:
@@ -636,7 +682,7 @@ def build():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(HERE, "assets"), os.path.join(OUT, "assets"))
-    for f in (home, services, ai_page, audiences, areas, quote_page, about, optional_pages, guides, faq_page, energy_check, cost_guide, partners, legal): f()
+    for f in (home, services, ai_page, audiences, areas, quote_page, about, landing_pages, optional_pages, guides, faq_page, energy_check, cost_guide, partners, legal): f()
     if not DRAFT:
         for c, i in ITEMS.values():
             for o in i["old"]: redirect(f"services/{o}.html", item_url(i["slug"]))

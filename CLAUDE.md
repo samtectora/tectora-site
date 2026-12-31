@@ -22,6 +22,7 @@ Read this first. It covers everything needed to keep building and deploying the 
 ```
 CLAUDE.md            this file
 source/content.py    services, prices, who-we-help pages, AI page wording
+source/landing.py    the two advert pages
 source/guides.py     pictures, Google titles, longer service pages and the guides
 source/build.py      settings, areas, FAQs and page layouts
 source/preview.py    packs the draft into one shareable file
@@ -78,6 +79,12 @@ Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "
 - Photos in `assets/photos` are free Pexels stock (numbers in `PHOTOS`). The footer says they don't show our projects. Change that line when real photos go in, and never caption stock as our work.
 - The home page picture, `thermal-terrace.webp`, is a thermal-style illustration made from the `london-terraces` photo (Sam, 31 December 2026). Sam wants no caption or wording about it anywhere visible, so only the alt text says it's an illustration. Never describe it as a real reading. Swap it for a real thermal image when Sam has one.
 - `assets/share-home.jpg` shows when a link is shared. Give a new picture a new file name, because apps remember the old one. `share.jpg` is the earlier version, kept for links already shared.
+
+## Advert pages (December 2026)
+- `source/landing.py` holds two pages for adverts: `/landlord-epc-c.html` and `/warmer-homes.html`. Each has one job, one short form and no menu, and never lists other services. The home page and matching "Who we help" pages link to them.
+- They are `noindex`, because the EPC C plan, Eco Check and guide pages cover the same subjects in Google. Adverts still work with them.
+- Their forms end on `/thank-you.html`, so Google Ads counts them.
+- No promises about savings or ratings. Keep the example plan marked as an example. Don't add "fee off the management fee" to the landlord page or "no commission from installers" to either page unless Sam confirms them.
 
 ## Analytics and cookies (December 2026)
 - `ga_id` in `SITE` is Sam's Google Analytics ID. `main.js` asks every new visitor to accept or refuse, and nothing from Google loads before they accept. UK rules need that consent, because the data is also used to measure adverts. Keep both buttons looking the same, and keep "Cookie settings" in the footer.
