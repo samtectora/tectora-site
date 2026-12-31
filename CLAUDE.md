@@ -32,7 +32,7 @@ docs/                GENERATED website. Never edit by hand; GitHub Pages serves 
 
 ## Making a change
 1. Edit `source/content.py` for services and prices, `source/build.py` for settings and pages, or a file in `source/assets/`.
-2. Run `python3 source/build.py`. This rebuilds `docs/` (106 pages for Google, 46 area pages hidden from it, instant redirects from old addresses, plus sitemap.xml, robots.txt, CNAME and .nojekyll).
+2. Run `python3 source/build.py`. This rebuilds `docs/` (107 pages for Google, 46 area pages hidden from it, instant redirects from old addresses, plus sitemap.xml, robots.txt, CNAME and .nojekyll).
 3. Check it locally if possible (Playwright screenshots of index.html and one changed page).
 4. Commit and push to `main`. GitHub Pages republishes within a minute or two.
 
@@ -79,6 +79,8 @@ Brand: the logo is Sam's (black "TECTORA", green "PROJECTS", green/black/slate "
 - Photos in `assets/photos` are free Pexels stock (numbers in `PHOTOS`). The footer says they don't show our projects. Change that line when real photos go in, and never caption stock as our work.
 - The home page picture, `thermal-terrace.webp`, is a thermal-style illustration made from the `london-terraces` photo (Sam, 31 December 2026). Sam wants no caption or wording about it anywhere visible, so only the alt text says it's an illustration. Never describe it as a real reading. Swap it for a real thermal image when Sam has one.
 - `assets/share-home.jpg` shows when a link is shared. Give a new picture a new file name, because apps remember the old one. `share.jpg` is the earlier version, kept for links already shared.
+
+- **Adding a guide:** put a new entry at the top of `GUIDES` with its own `date`. It becomes the newest on the Guides page and joins the three shown on the home page. A block can carry a picture, chart or table as its fourth part, using `figure`, `key`, `ranges` or `bill`. `draught-points.svg` and `sash-draughts.svg` are our own drawings. The London prices in the cost guide come from the firms listed in its sources; re-check them, and the 0% VAT date (31 March 2027).
 
 ## Advert pages (December 2026)
 - `source/landing.py` holds two pages for adverts: `/landlord-epc-c.html` and `/warmer-homes.html`. Each has one job, one short form and no menu, and never lists other services. The home page and matching "Who we help" pages link to them.

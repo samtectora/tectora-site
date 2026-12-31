@@ -357,6 +357,7 @@ def home():
 <label for="pc-home">Check your postcode for on-site work</label>{postcode_box("pc-home")}<p style="margin-top:16px"><a href="{{R}}areas/index.html">See every area we cover</a></p></div>
 <div id="map" class="small" data-base="{{R}}"></div></div></section>
 {f"""<section class="section"><div class="wrap"><h2>Projects and reviews</h2><div class="grid g3">{ph("Project photo or drawing, with a one-line summary.","ph-img")}{ph("Project photo or drawing. Your own house pack could be the first.","ph-img")}{ph("Real client review: first name, area, job type and a link to the original.","ph-img")}</div></div></section>""" if DRAFT else ""}
+<section class="section"><div class="wrap"><h2>Latest guides</h2><div class="grid g3">{"".join(map(guide_card, GUIDES[:3]))}</div><p style="margin-top:22px"><a href="{{R}}guides/index.html">See all guides</a></p></div></section>
 <section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html([DETAIL["draught-proofing"]["faqs"][2], DETAIL["loft-insulation"]["faqs"][0], FAQ_GENERAL[2], FAQ_GENERAL[3]])}<p><a href="{{R}}faq.html">More questions and answers</a></p></div></section>
 {cta_band("Which room is the coldest?","Tell us, add a photo or two, and we'll reply with questions or a free written quote.")}'''
     schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share-home.jpg",
@@ -406,9 +407,9 @@ def service_schema(name, desc, path, mode="site"):
     return {"@type":"Service","name":name,"description":desc,"url":f'{SITE["url"]}/{path}',"areaServed":"London" if mode in ("site","partly") else "United Kingdom",
             "provider":{"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"]}}
 def blocks_html(blocks):
-    return "".join(f'<h2>{E(h)}</h2>' + "".join(f"<p>{E(x)}</p>" for x in ps) + (f'<ul class="tick">{"".join(f"<li>{E(x)}</li>" for x in ls)}</ul>' if ls else "") for h, ps, ls in blocks)
-def sources_html(src):
-    return f'<p class="note">Sources: {", ".join(f"""<a href="{u}" rel="noopener">{E(t)}</a>""" for t, u in src)}. Checked {datetime.date.fromisoformat(UPDATED):%B %Y}.</p>' if src else ""
+    return "".join(f'<h2>{E(h)}</h2>' + "".join(f"<p>{E(x)}</p>" for x in ps) + "".join(fig) + (f'<ul class="tick">{"".join(f"<li>{E(x)}</li>" for x in ls)}</ul>' if ls else "") for h, ps, ls, *fig in blocks)
+def sources_html(src, checked=UPDATED):
+    return f'<p class="note">Sources: {", ".join(f"""<a href="{u}" rel="noopener">{E(t)}</a>""" for t, u in src)}. Checked {datetime.date.fromisoformat(checked):%B %Y}.</p>' if src else ""
 def guide_links(slug):
     g = [x for x in GUIDES if slug in x["services"]]
     return f'<p>Read more: {", ".join(f"""<a href="{{R}}guides/{x["slug"]}.html">{E(x["title"])}</a>""" for x in g)}.</p>' if g else ""
@@ -598,16 +599,23 @@ def optional_pages():
         page("reviews.html","Reviews","Client reviews of Tectora Projects.", hero("Reviews","Feedback from our clients.",crumbs(("Reviews",""))) +
              f'<section class="section"><div class="wrap"><div class="grid g3">{ph("Real review: quote, first name, area, job type and a link to the original.")*3}</div></div></section>' + cta_band())
 
+def guide_date(g): return g.get("date", UPDATED)
+def guide_card(g, new=False):
+    d = datetime.date.fromisoformat(guide_date(g))
+    return f'<a class="card pcard{" newest" if new else ""}" href="{{R}}guides/{g["slug"]}.html">{photo(g["photo"])}<div><p class="gdate">{"Newest guide, " if new else ""}<time datetime="{d}">{d.day} {d:%B %Y}</time></p><h3>{E(g["title"])}</h3><p>{E(g["desc"])}</p><span class="more">Read the guide</span></div></a>'
+
 def guides():
-    cards = "".join(f'<a class="card pcard" href="{{R}}guides/{g["slug"]}.html">{photo(g["photo"])}<div><h3>{E(g["title"])}</h3><p>{E(g["desc"])}</p><span class="more">Read the guide</span></div></a>' for g in GUIDES)
-    page("guides/index.html","Home energy guides","Plain guides to draught-proofing, loft insulation and EPC C for homeowners and landlords, with sources.",
-         hero("Guides","Straight answers on warmer homes, insulation and EPCs, with the sources shown.",crumbs(("Guides",""))) + f'<section class="section"><div class="wrap"><div class="grid g3">{cards}</div></div></section>' + cta_band(), "guides")
+    """Add a guide at the top of GUIDES with its own date and it becomes the newest here and on the home page."""
+    page("guides/index.html","Home energy guides","Plain guides to draught-proofing costs, loft insulation and EPC C for homeowners and landlords, with sources.",
+         hero("Guides","Straight answers on warmer homes, insulation and EPCs, with the sources shown.",crumbs(("Guides",""))) + f'<section class="section"><div class="wrap">{guide_card(GUIDES[0], True)}<div class="grid g3">{"".join(map(guide_card, GUIDES[1:]))}</div></div></section>' + cta_band(), "guides")
     for g in GUIDES:
-        path = f'guides/{g["slug"]}.html'
-        body = hero(g["title"], g["desc"], crumbs(("Guides","guides/index.html"),(g["title"],"")), pic=g["photo"]) + f'''<section class="section"><div class="wrap narrow prose">{blocks_html(g["blocks"])}{sources_html(g["sources"])}<p class="note">General guidance, not advice on a particular home.</p></div></section>
+        path, day = f'guides/{g["slug"]}.html', guide_date(g)
+        rel = next((x for x in GUIDES if x["slug"] == g.get("related")), None)
+        more = f'<p>{E(g["related_text"])} <a href="{{R}}guides/{rel["slug"]}.html">{E(rel["title"])}</a></p>' if rel else ""
+        body = hero(g["title"], g["desc"], crumbs(("Guides","guides/index.html"),(g["title"],"")), pic=g["photo"]) + f'''<section class="section"><div class="wrap narrow prose">{blocks_html(g["blocks"])}{more}{sources_html(g["sources"], day)}<p class="note">General guidance, not advice on a particular home.</p></div></section>
 <section class="section alt"><div class="wrap"><h2>How we can help</h2><div class="srows">{"".join(map(service_row, g["services"]))}</div></div></section>''' + cta_band()
-        page(path, g["title"], g["desc"], body, "guides", schema=graph(
-            {"@type":"Article","headline":g["title"],"description":g["desc"],"image":f'{SITE["url"]}/assets/photos/{g["photo"]}.webp',"datePublished":UPDATED,"dateModified":UPDATED,"mainEntityOfPage":f'{SITE["url"]}/{path}',
+        page(path, g.get("seo", g["title"]), g["desc"], body, "guides", schema=graph(
+            {"@type":"Article","headline":g["title"],"description":g["desc"],"image":f'{SITE["url"]}/assets/photos/{g["photo"]}.webp',"datePublished":day,"dateModified":day,"mainEntityOfPage":f'{SITE["url"]}/{path}',
              "author":{"@type":"Organization","name":SITE["name"],"url":SITE["url"]+"/"},"publisher":{"@id":BIZ}},
             crumb_schema(("Guides","guides/index.html"),(g["title"],path))))
 

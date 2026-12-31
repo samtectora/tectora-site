@@ -96,8 +96,53 @@ DETAIL = {
 }
 
 UPDATED = "2026-12-30"
+HK = ("Housekeep: draught-proofing cost guide, London prices","https://housekeep.com/cost-guide/handyman/draught-proofing/")
+FAN = ("Fantastic Services: draught-proofing cost guide, London prices","https://www.fantasticservices.com/cost-guides/handyman/draught-proofing/")
+SASH1 = ("Sash Window Draught Proofing: cost page","https://sashwindowdraughtproofing.com/cost-of-draught-proofing/")
+SASH2 = ("Sash Windows London: draught-proofing sash windows","https://sashwindows.london/sash-windows-articles/draught-proofing-sash-windows/")
+GOV_VAT = ("GOV.UK: VAT Notice 708/6","https://www.gov.uk/guidance/vat-on-energy-saving-materials-and-heating-equipment-notice-7086")
+
+# Pictures and charts inside guides. {R} is filled in by build.py.
+def figure(name, w, h, alt, cls=""):
+    return f'<figure class="fig {cls}"><img src="{{R}}assets/{name}.svg" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure>'
+def key(items):
+    return '<ol class="fig-key">' + "".join(f"<li><b>{a}</b> {b}</li>" for a, b in items) + "</ol>"
+def ranges(rows, top, ticks):
+    """Low-to-high price bars. rows: (label, unit, low, high)."""
+    r = "".join(f'<li><span class="l">{a}<small>{u}</small></span><span class="t" aria-hidden="true"><i style="left:{lo/top*100:.1f}%;width:{(hi-lo)/top*100:.1f}%"></i></span><b>£{lo} to £{hi}</b></li>' for a, u, lo, hi in rows)
+    ax = "".join(f'<span style="left:{t/top*100:.1f}%">£{t}</span>' for t in ticks)
+    return f'<ul class="ranges">{r}</ul><div class="ranges-axis" aria-hidden="true"><div>{ax}</div></div>'
+def bill(rows):
+    """Example bill: (item, low, high). The total is added up here."""
+    lo, hi = sum(x[1] for x in rows), sum(x[2] for x in rows)
+    return '<div class="table-wrap"><table class="table bill"><thead><tr><th scope="col">Job</th><th scope="col">Low</th><th scope="col">High</th></tr></thead><tbody>' + "".join(f"<tr><td>{a}</td><td>£{b}</td><td>£{c}</td></tr>" for a, b, c in rows) + f"</tbody><tfoot><tr><td>Total</td><td>£{lo}</td><td>£{hi}</td></tr></tfoot></table></div>"
+
+# Newest first. A block is (heading, paragraphs, bullets) with an optional picture, chart or table as a fourth part.
 GUIDES = [
+ dict(slug="draught-proofing-cost-london", title="How much does draught-proofing cost in London?", photo="bay-window-house", date="2026-12-31",
+  seo="Draught-proofing cost in London: 2026 prices",
+  desc="Typical London prices for doors, windows, floors, chimneys and loft hatches, plus what a whole house comes to.",
+  blocks=[
+   ("The short answer",["Expect to pay roughly £190 to £500 to draught-proof a whole home in London, going by the whole-home prices two London firms publish. A bigger house with bare floorboards can cost more. Original sash windows usually cost a lot more, so they're covered separately below.",
+     "Our own price starts at £250 a home, with a written quote before any work starts."],[]),
+   ("Where the draughts get in",["Blue arrows show cold air coming in. Red arrows show warm air escaping."],[],
+     figure("draught-points",1098,888,"Section through a terraced house with six numbered draught points: a door with a letterbox, the windows, the loft hatch, an open chimney, the ground floorboards and a pipe under the kitchen sink") +
+     key([("Outside doors and letterbox.","Gaps round the frame, under the door and through the flap."),("Windows.","Worn or missing seals, and sashes that rattle."),("Loft hatch.","Warm air rises and leaks out round the edges."),("Unused chimney.","It pulls warm air out of the room all day."),("Floorboards and skirting.","Cold air comes up from the space below."),("Pipe holes.","Often hidden under the sink or behind the washing machine.")])),
+   ("What each part costs",["These are typical London prices, including fitting."],[],
+     ranges([("Letterbox","each",10,20),("Loft hatch","each",15,35),("Outside door","each",15,40),("Window, standard seals","each",15,40),("Unused chimney","each",20,45),("Floorboards","per room",60,120)],120,[0,40,80,120])),
+   ("Why one small job costs more",["Those prices work best when several jobs are done in one visit. Many firms have a minimum charge, and one London firm lists £91 for the first hour. Sealing one door on its own could cost nearly as much as sealing the door, letterbox and loft hatch together."],[]),
+   ("Example: a two-bedroom terrace",["Here's how those prices add up for a house with six ordinary windows and bare floorboards in two rooms."],[],
+     bill([("2 outside doors",30,80),("1 letterbox",10,20),("6 windows, standard seals",90,240),("1 loft hatch",15,35),("1 unused chimney",20,45),("Floorboards in 2 rooms",120,240)])),
+   ("Sash windows cost more",["Sash windows slide, so a stick-on seal won't last. The sashes are normally taken out and fitted with brush strips, shown in green below. Two sash window specialists list prices from £150 to £700 a window, and one of them adds VAT. The higher prices usually include an overhaul or repairs."],[],
+     figure("sash-draughts",840,870,"A sash window with four numbered draught points and green brush strips around both sashes","small") +
+     key([("The sides,","where the sashes slide."),("The middle,","where the two sashes meet."),("The bottom,","where the sash closes on the sill."),("The pulley holes,","which open into the hollow frame.")])),
+   ("What pushes the price up or down",[],["Condition: rotten frames and loose boards need repairing first","Access: furniture, fitted carpet or high windows add time","Number of jobs: one visit for everything is cheaper than several","Doing the easy parts yourself: letterbox covers and foam strips cost about £5 to £15 each"]),
+   ("Does it pay for itself?",["The Energy Saving Trust puts the saving at about £55 a year for windows, doors and floors in a typical home, and about £45 a year for an open chimney. So a £250 job on windows, doors and floors could take four or five years to pay back. Most people notice the comfort sooner."],[]),
+   ("Check the VAT",["If a VAT-registered firm supplies and fits draught strips in your home, the VAT rate is 0% until 31 March 2027. After that it's due to go back to 5%. Strips you buy to fit yourself are charged at the normal rate."],[])],
+  related="draught-proof-older-house", related_text="Doing some of it yourself? Never block airbricks, extractor fans or vents for gas appliances and stoves. For what to seal and what to leave open, read",
+  sources=[HK, FAN, SASH1, SASH2, EST_D, GOV_VAT], services=["draught-proofing","warm-room","eco-check"]),
  dict(slug="draught-proof-older-house", title="How to draught-proof an older house", photo="front-door",
+  related="draught-proofing-cost-london", related_text="For a price breakdown, read",
   desc="Where draughts get in, what you can do yourself, what to leave open and what it costs. A plain guide for Victorian, Edwardian and 1930s homes.",
   blocks=[
    ("Find the draughts first",["Pick a windy day, shut everything and turn off extractor fans. Hold the back of a damp hand near doors, windows, skirting boards, the loft hatch and anywhere a pipe goes through a wall. You'll feel the cold spots. Write them down room by room."],[]),
