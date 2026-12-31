@@ -202,7 +202,7 @@ def footer(r):
 <div><h4>Contact</h4><ul><li><a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a></li><li><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></li><li><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp us</a></li><li><a href="{r}quote.html">Request a quote</a></li><li><a href="{r}areas/index.html">Areas we cover</a></li><li><a href="{r}about.html">About us</a></li>{extra}<li><a href="{r}partners.html">Join our trade network</a></li></ul></div>
 </div>
 <div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal}<br>
-<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Photos on this site are stock images and don't show our own projects.</div>
+<a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Pictures on this site are stock photos or illustrations and don't show our own projects.</div>
 </div></footer>
 <div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Get a quote</a></div>
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
@@ -326,7 +326,7 @@ def home():
 <p>We seal draughts, insulate lofts and help you work out what's worth doing next, with clear prices and a written quote. We also design extensions and manage building work.</p>
 <div class="btn-row"><a class="btn btn-dark" href="{{R}}quote.html">Get a free quote</a><a class="btn btn-line" href="{{R}}retrofit-check.html">Try the free energy check</a></div>
 <p class="small">Or call <a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a>. West London based, working across London and beyond.</p></div>
-{photo("london-terraces","hero-pic",True)}</div></section>
+<figure class="hero-fig">{photo("thermal-terrace","hero-pic",True)}<figcaption>Thermal-style illustration, not a real survey. The brighter areas are where older homes often lose heat.</figcaption></figure></div></section>
 <section class="proof"><div class="wrap">{"".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in proof)}</div></section>
 <section class="section"><div class="wrap"><h2>Popular places to start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p></div></section>
 <section class="section energy"><div class="wrap"><div class="split-even"><div><h2>Upgrade your home in the right order</h2><p class="lead">{E(e["intro"])}</p><div class="btn-row"><a class="btn btn-light" href="{{R}}services/energy-upgrades.html">See all energy services</a></div></div>

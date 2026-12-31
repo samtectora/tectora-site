@@ -330,3 +330,5 @@ footer.site a{overflow-wrap:anywhere}
 @media (max-width:760px){.cookies{left:10px;right:10px;bottom:56px;width:auto;padding:14px 16px;font-size:.9rem}}
 .linkish{background:none;border:0;padding:0;font:inherit;color:#e7efee;cursor:pointer}.linkish:hover{color:var(--mint)}
 @media print{.cookies{display:none}}
+
+.hero-fig{margin:0}.hero-fig img{display:block}.hero-fig figcaption{margin-top:10px;font-size:.88rem;color:var(--ink-2)}

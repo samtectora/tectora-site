@@ -6,6 +6,7 @@ Facts come from the pages listed under "sources". Re-check them at least once a 
 # name: (width, height, description for people who can't see it, Pexels photo number)
 PHOTOS = {
  "london-terraces": (1300, 908, "A row of Victorian terraced houses with bay windows in London", 17160711),
+ "thermal-terrace": (1300, 909, "Illustration of Victorian terraced houses as a thermal camera might show them, with the windows, doors and bays glowing brightest", 17160711),  # our recoloured version of london-terraces, not a real reading
  "front-door": (1000, 750, "A panelled front door with a brass letterbox", 40478569),
  "loft": (1000, 750, "A loft with bare joists and no insulation between them", 333649),
  "bills": (1000, 750, "Someone working through household bills with a calculator", 6963847),
