@@ -247,7 +247,7 @@ def page(path, title, desc, body, active="", map_=False, schema=None, index=True
 <title>{E(full_title)}</title>
 <meta name="description" content="{E(desc)}">{robots}
 <link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:locale" content="en_GB"><meta property="og:image" content="{SITE["url"]}/assets/share-home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tectora Projects: warmer, less draughty homes in London, with a thermal-style illustration of a Victorian terrace"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="{SITE['name']}"><meta property="og:locale" content="en_GB"><meta property="og:image" content="{SITE["url"]}/assets/share-2027.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tectora Projects: warmer, less draughty homes in London, with a thermal-style illustration of a Victorian terrace"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17241c">
 <link rel="icon" href="{r}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{r}assets/style.css">{leaflet_css}{sch}
@@ -362,7 +362,7 @@ def home():
 <section class="section"><div class="wrap"><h2>Latest guides</h2><div class="grid g3">{"".join(map(guide_card, GUIDES[:3]))}</div><p style="margin-top:22px"><a href="{{R}}guides/index.html">See all guides</a></p></div></section>
 <section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html([DETAIL["draught-proofing"]["faqs"][2], DETAIL["loft-insulation"]["faqs"][0], FAQ_GENERAL[2], FAQ_GENERAL[3]])}<p><a href="{{R}}faq.html">More questions and answers</a></p></div></section>
 {cta_band("Which room is the coldest?","Tell us, add a photo or two, and we'll reply with questions or a written quote.")}'''
-    schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share-home.jpg",
+    schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share-2027.jpg",
         "areaServed":[{"@type":"City","name":"London"},{"@type":"Country","name":"United Kingdom"}],"sameAs":[SITE[k] for k in ("facebook","instagram","linkedin") if known(k)],
         "description":"Draught-proofing, loft insulation, home energy checks, EPC C plans, building design and project management. West London based, working across London and beyond, with remote services UK-wide."},
         {"@type":"WebSite","url":SITE["url"]+"/","name":SITE["name"],"publisher":{"@id":BIZ}})

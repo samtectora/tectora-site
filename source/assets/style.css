@@ -378,3 +378,6 @@ footer.site{border-top:1px solid rgba(255,255,255,.12)}
 .photo,.house-panel{border-radius:0}
 .catrow{grid-template-columns:300px 1fr}.catrow b{font-family:var(--head);font-weight:600;font-size:1.4rem;line-height:1.2;text-decoration:none}.catrow>span:last-child{color:var(--ink-2)}
 @media (max-width:640px){.catrow{grid-template-columns:1fr}}
+.home-hero .btn-dark{background:#fff;color:var(--brand)}.home-hero .btn-dark:hover{background:var(--sky)}
+.home-hero .form-card p{color:var(--ink-2)}.home-hero .form-card .btn-dark{background:var(--brand);color:#fff}
+.home-hero .tick li::before{border-color:var(--sky)}
