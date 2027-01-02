@@ -3,7 +3,7 @@
 Read this first. It covers everything needed to keep building and deploying the site.
 
 ## The business
-- **Tectora Projects** is the trading name of **Tectora Ltd** (UK). Owner and director: Sam Heanon, BEng in Civil Engineering, 10+ years in rail, tunnelling and infrastructure, with residential project management and refurbishment alongside it in recent years (Sam, 2 January 2027). Use these facts on every page and add no others about Sam's background.
+- **Tectora Projects** is the trading name of **Tectora Ltd** (UK). Owner and director: Sam Heanon, 10+ years in rail, tunnelling and infrastructure, with residential project management and refurbishment alongside it in recent years (Sam, 2 January 2027). Describe experience only on the site, never qualifications, and add no other facts about Sam's background.
 - Services, in eight categories: home energy upgrades (the priority), EPCs and landlord services, design and planning (with interiors and new homes), project management, CAD, estimating and builder support, AI for builders, and practical works (kept less prominent).
 - Four "Who we help" pages pick services from those categories for homeowners, landlords and agents, builders and trades, and small businesses.
 - **No freelance CAD on this site** (Sam, December 2026). It only sells services Tectora produces for its own clients. Never offer CAD support, overflow or contract drafting to engineering or design firms here.
