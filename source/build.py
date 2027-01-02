@@ -168,7 +168,7 @@ def header(r, active):
     return f'''<a class="skip" href="#main">Skip to content</a>{draft}
 <div class="topbar"><div class="wrap"><span class="hide-sm">{E(SITE["area_line"])}. Remote services UK-wide.</span><span><a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a> · <a href="mailto:{SITE["email"]}">{SITE["email"]}</a></span></div></div>
 <header class="site"><div class="wrap">
-<a class="logo" href="{r}index.html"><img src="{r}assets/logo.png" alt="Tectora Projects" width="183" height="52"></a>
+<a class="logo" href="{r}index.html"><img src="{r}assets/logo.svg" alt="Tectora Projects" width="183" height="52"></a>
 <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
 <nav class="main" aria-label="Main"><ul>
 <li class="has-drop">{a("services/index.html","Services","services")}<div class="drop">{drop}<a href="{r}cost-guide.html">Price guide</a></div></li>
@@ -178,7 +178,7 @@ def header(r, active):
 <li>{a("guides/index.html","Guides","guides")}</li>
 {projects}
 <li>{a("about.html","About","about")}</li>
-<li><a class="btn btn-primary btn-sm" href="{r}quote.html">Get a quote</a></li>
+<li><a class="btn btn-primary btn-sm" href="{r}quote.html">Request a quote</a></li>
 </ul></nav></div></header>'''
 
 def footer(r):
@@ -191,7 +191,7 @@ def footer(r):
     extra = "".join(f'<li><a href="{r}{u}">{t}</a></li>' for u, t, on in [("projects.html","Projects",SHOW_PROJECTS),("reviews.html","Reviews",SHOW_REVIEWS),("guides/index.html","Guides",True)] if on or DRAFT)
     return f'''<footer class="site"><div class="wrap">
 <div class="foot-grid">
-<div><img src="{r}assets/logo-white.png" alt="Tectora Projects" width="183" height="52" style="height:52px;width:auto;margin-bottom:14px">
+<div><img src="{r}assets/logo-white.svg" alt="Tectora Projects" width="183" height="52" style="height:52px;width:auto;margin-bottom:14px">
 <p>Energy upgrades, design and project management. {E(SITE["area_line"])}. Remote services UK-wide.</p>
 <div class="social">{soc}</div>{soc_note}</div>
 <div><h4>Services</h4><ul>{svc}</ul></div>
@@ -201,7 +201,7 @@ def footer(r):
 <div class="legal">© <span data-year></span> {E(SITE["name"])}. {legal}<br>
 <a href="{r}privacy.html">Privacy policy</a> · <a href="{r}terms.html">Terms</a>{"" if DRAFT else ' · <button type="button" class="linkish" data-cookies hidden>Cookie settings</button>'}<br>Photos on this site are stock images and don't show our own projects.</div>
 </div></footer>
-<div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Get a quote</a></div>
+<div class="mbar"><a href="tel:{SITE["phone_intl"]}">Call</a><a href="https://wa.me/{SITE["wa"]}" rel="noopener">WhatsApp</a><a class="q" href="{r}quote.html">Request a quote</a></div>
 <a class="wa-float" href="https://wa.me/{SITE["wa"]}?text={quote("Hi Tectora Projects, I'd like a quote for")}" aria-label="WhatsApp us" rel="noopener">{WA_SVG}</a>
 <button class="to-top" aria-label="Back to top">↑</button>'''
 
@@ -217,7 +217,7 @@ def legal_line():
 def landing_header(r):
     draft = '<div class="draft-bar">Draft preview. Forms here don\'t send.</div>' if DRAFT else ""
     return f'''<a class="skip" href="#main">Skip to content</a>{draft}
-<header class="site"><div class="wrap"><a class="logo" href="{r}index.html"><img src="{r}assets/logo.png" alt="Tectora Projects" width="183" height="52"></a>
+<header class="site"><div class="wrap"><a class="logo" href="{r}index.html"><img src="{r}assets/logo.svg" alt="Tectora Projects" width="183" height="52"></a>
 <a class="btn btn-dark btn-sm wide-only" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></div></header>'''
 def landing_footer(r, x):
     wa = f'https://wa.me/{SITE["wa"]}?text={quote("Hi, I would like to ask about: " + x["name"])}'
@@ -279,9 +279,9 @@ def photo(name, cls="", eager=False, r="{R}"):
 def hero_open(pic): return '<section class="page-hero"><div class="wrap">' if not pic else '<section class="page-hero has-photo"><div class="wrap"><div>'
 def hero_close(pic): return '</div></section>' if not pic else f'</div>{photo(pic, eager=True)}</div></section>'
 
-def cta_band(text="Tell us about your project", sub="Send the details and we'll reply with questions or a free written quote."):
+def cta_band(text="Tell us about your project", sub="Send the details and we'll reply with questions or a written quote."):
     return f'''<section class="section tight"><div class="wrap"><div class="band"><div><h2>{E(text)}</h2><p>{E(sub)}</p></div>
-<div class="btn-row" style="margin:0"><a class="btn btn-primary" href="{{R}}quote.html">Get a quote</a><a class="btn btn-ghost" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></div></div></div></section>'''
+<div class="btn-row" style="margin:0"><a class="btn btn-primary" href="{{R}}quote.html">Request a quote</a><a class="btn btn-ghost" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></div></div></div></section>'''
 
 def postcode_box(i="pc"):
     return f'''<div class="pc" data-postcode-check data-quote="{{R}}quote.html"><input id="{i}" type="text" placeholder="e.g. SW1A 1AA" aria-label="Postcode" autocomplete="postal-code"><button class="btn btn-dark" type="button">Check</button></div><div class="pc-result" role="status"></div>'''
@@ -299,6 +299,8 @@ def group_html(c):
 
 def cat_card(c):
     return f'<a class="card" href="{{R}}services/{c["slug"]}.html"><div class="icon">{icon(c["icon"])}</div><h3>{E(c["title"])}</h3><p>{E(c["short"])}</p><span class="more">See services</span></a>'
+def cat_row(c):
+    return f'<a class="srow catrow" href="{{R}}services/{c["slug"]}.html"><span><b>{E(c["title"])}</b></span><span>{E(c["short"])}</span></a>'
 def quiet_strip():
     c = CAT["practical-works"]
     return f'<p class="quiet">We also take on <a href="{{R}}services/practical-works.html">practical works</a> in and around London, including decorating, flooring, repairs and strip-out.</p>'
@@ -334,32 +336,32 @@ def home():
              ("Hand over","You get photos, receipts and any certificates in one pack.","")]
     st = "".join(f'<li><h3>{t}</h3><p>{d}</p>{f"""<a href="{{R}}{item_url(s)}">{E(ITEMS[s][1]["name"])}, {E(ITEMS[s][1]["price"][0].lower()+ITEMS[s][1]["price"][1:])}</a>""" if s else ""}</li>' for t, d, s in steps)
     first = [("draught-proofing","Stop cold air getting in around doors, windows, floors and the letterbox."),("loft-insulation","Bring a thin or bare loft up to 270 mm, with the hatch sealed."),
-             ("eco-check","Not sure what to do first? Get a ranked list with costs."),("epc","Selling or letting? Get your energy certificate at a fixed price.")]
+             ("eco-check","A review of your home that ranks each job and puts a cost beside it."),("epc","Selling or letting? Get your energy certificate at a fixed price.")]
     names = {"epc":"EPCs"}
     fc = "".join(f'<a class="card pcard" href="{{R}}{item_url(x)}">{photo(SERVICE_PHOTO[x])}<div><h3>{E(names.get(x, ITEMS[x][1]["name"]))}</h3><p>{E(d)}</p><p class="price">{E(ITEMS[x][1]["price"])}</p></div></a>' for x, d in first)
-    proof = [("Prices up front","A guide price for almost every service"),("Written quotes","Agreed before any work starts"),("Registered waste carrier","Old materials taken away legally"),("A UK limited company",f'{SITE["legal_name"]}, no. {SITE["company_no"]}')]
+    proof = [("Prices up front","A guide price on almost every service"),("Written quotes","Agreed before any work starts"),("Registered waste carrier","Old materials taken away legally"),("A UK limited company",f'{SITE["legal_name"]}, no. {SITE["company_no"]}')]
     body = f'''
 <section class="home-hero"><div class="wrap"><div class="txt">
 <h1>A warmer, less draughty home in London</h1>
-<p>We seal draughts, insulate lofts and help you work out what's worth doing next, with clear prices and a written quote. We also design extensions and manage building work.</p>
-<div class="btn-row"><a class="btn btn-dark" href="{{R}}quote.html">Get a free quote</a><a class="btn btn-line" href="{{R}}retrofit-check.html">Try the free energy check</a></div>
+<p>Draught-proofing, loft insulation and whole-home energy plans, surveyed, priced in writing and finished properly. We also design extensions and manage building work.</p>
+<div class="btn-row"><a class="btn btn-light" href="{{R}}quote.html">Request a quote</a><a class="btn btn-ghost" href="{{R}}retrofit-check.html">Check your home in a minute</a></div>
 <p class="small">Or call <a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a>. West London based, working across London and beyond.</p></div>
 {photo("thermal-terrace","hero-pic",True)}</div></section>
 <section class="proof"><div class="wrap">{"".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in proof)}</div></section>
-<section class="section"><div class="wrap"><h2>Popular places to start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p><div class="grid g2" style="margin-top:34px">{start_cards()}</div></div></section>
+<section class="section"><div class="wrap"><h2>Where most homes should start</h2><div class="grid g4">{fc}</div><p style="margin-top:22px"><a href="{{R}}services/energy-upgrades.html">See all home energy upgrades</a></p><div class="grid g2" style="margin-top:34px">{start_cards()}</div></div></section>
 <section class="section energy"><div class="wrap"><div class="split-even"><div><h2>Upgrade your home in the right order</h2><p class="lead">{E(e["intro"])}</p><div class="btn-row"><a class="btn btn-light" href="{{R}}services/energy-upgrades.html">See all energy services</a></div></div>
 <img class="house-panel" src="{{R}}assets/house.svg" alt="Section drawing of a house, with insulation, solar panels and a heat pump shown in green" width="398" height="300" loading="lazy"></div>
 <ol class="route">{st}</ol></div></section>
 <section class="section"><div class="wrap"><h2>Who we help</h2><div class="grid g4">{aud_cards()}</div></div></section>
-<section class="section alt"><div class="wrap split-even"><div><h2>The person behind it</h2><p class="lead">Tectora Projects was founded by Sam Heanon, a CAD technician with an HNC in Civil Engineering and six years on rail and tunnelling infrastructure projects.</p><p>We're a new company, so you deal directly with the person responsible for your job. You'll get straight answers, a written price and photos of the finished work.</p><p><a href="{{R}}about.html">More about us</a></p></div>{photo("rooftops")}</div></section>
-<section class="section"><div class="wrap"><h2>Our other services</h2><div class="grid g3">{"".join(map(cat_card, others))}{cat_card(CAT["ai-for-builders"])}</div>{quiet_strip()}</div></section>
+<section class="section alt"><div class="wrap split-even"><div><h2>One person responsible for your job</h2><p class="lead">Tectora Projects was founded by Sam Heanon, a CAD technician with an HNC in Civil Engineering and six years on rail and tunnelling infrastructure projects.</p><p>You deal with Sam from the first call to handover. You get straight answers, a written price before work starts and photos of the finished work.</p><p><a href="{{R}}about.html">More about us</a></p></div>{photo("rooftops")}</div></section>
+<section class="section"><div class="wrap"><h2>Our other services</h2><div class="srows">{"".join(map(cat_row, others + [CAT["ai-for-builders"]]))}</div>{quiet_strip()}</div></section>
 <section class="section alt"><div class="wrap split-even"><div><h2>Based in West London, working UK-wide</h2><p class="lead">Surveys and on-site work cover the area outlined in red. Design, CAD, estimating, project paperwork and AI setup are done remotely, wherever you are.</p>
 <label for="pc-home">Check your postcode for on-site work</label>{postcode_box("pc-home")}<p style="margin-top:16px"><a href="{{R}}areas/index.html">See every area we cover</a></p></div>
 <div id="map" class="small" data-base="{{R}}"></div></div></section>
 {f"""<section class="section"><div class="wrap"><h2>Projects and reviews</h2><div class="grid g3">{ph("Project photo or drawing, with a one-line summary.","ph-img")}{ph("Project photo or drawing. Your own house pack could be the first.","ph-img")}{ph("Real client review: first name, area, job type and a link to the original.","ph-img")}</div></div></section>""" if DRAFT else ""}
 <section class="section"><div class="wrap"><h2>Latest guides</h2><div class="grid g3">{"".join(map(guide_card, GUIDES[:3]))}</div><p style="margin-top:22px"><a href="{{R}}guides/index.html">See all guides</a></p></div></section>
 <section class="section"><div class="wrap narrow"><h2>Common questions</h2>{faq_html([DETAIL["draught-proofing"]["faqs"][2], DETAIL["loft-insulation"]["faqs"][0], FAQ_GENERAL[2], FAQ_GENERAL[3]])}<p><a href="{{R}}faq.html">More questions and answers</a></p></div></section>
-{cta_band("Which room is the coldest?","Tell us, add a photo or two, and we'll reply with questions or a free written quote.")}'''
+{cta_band("Which room is the coldest?","Tell us, add a photo or two, and we'll reply with questions or a written quote.")}'''
     schema = graph({"@type":"HomeAndConstructionBusiness","@id":BIZ,"name":SITE["name"],"legalName":SITE["legal_name"],"url":SITE["url"]+"/","telephone":SITE["phone_intl"],"email":SITE["email"],"logo":SITE["url"]+"/assets/logo.png","image":SITE["url"]+"/assets/share-home.jpg",
         "areaServed":[{"@type":"City","name":"London"},{"@type":"Country","name":"United Kingdom"}],"sameAs":[SITE[k] for k in ("facebook","instagram","linkedin") if known(k)],
         "description":"Draught-proofing, loft insulation, home energy checks, EPC C plans, building design and project management. West London based, working across London and beyond, with remote services UK-wide."},
@@ -392,7 +394,7 @@ def services():
             extra = f'<section class="section alt"><div class="wrap split-even"><div><h2>Need a drawing that isn\'t listed?</h2><p class="lead">Tell us what it\'s for and send whatever you have, even a photo of a sketch. If we can draw it, we\'ll give you a price. If it needs another specialist, we\'ll say so.</p><a class="btn btn-primary" href="{quote_link("{R}","Something else")}">Ask about a drawing</a></div><div><h3>What to send us</h3><ul class="tick"><li>Photos of the space, one from each corner</li><li>Wall lengths, ceiling height, doors and windows</li><li>Any old plans, sketches or estate agent floor plans</li><li>What you want to change, and when you need it</li></ul></div></div><div class="wrap">{ph("Two or three sample CAD drawings, such as pages from your own house.")}</div></section>'
         t, dsc = SEO.get(c["slug"], (c["title"], c["short"]))
         page(f'services/{c["slug"]}.html', t, dsc,
-             hero(c["title"], c["intro"], crumbs(("Services","services/index.html"),(c["title"],"")), f'<div class="btn-row"><a class="btn btn-primary" href="{{R}}quote.html">Get a free quote</a></div>', pic=CAT_PHOTO.get(c["slug"])) +
+             hero(c["title"], c["intro"], crumbs(("Services","services/index.html"),(c["title"],"")), f'<div class="btn-row"><a class="btn btn-primary" href="{{R}}quote.html">Request a quote</a></div>', pic=CAT_PHOTO.get(c["slug"])) +
              f'<section class="section"><div class="wrap">{group_html(c)}<p class="note">Guide prices are typical starting points. You get a written quote before any work starts.</p></div></section>' + extra + cta_band(),
              c["slug"] if c["slug"] in ("energy-upgrades","epcs-landlords") else "services",
              schema=graph(crumb_schema(("Services","services/index.html"),(c["title"],f'services/{c["slug"]}.html'))))
@@ -460,7 +462,7 @@ def ai_page():
 <section class="page-hero ai-hero"><div class="wrap split-even"><div>{crumbs(("Services","services/index.html"),(c["title"],""))}
 <h1>AI office help for builders and trades</h1>
 <p>We set up AI assistants for sole traders and small builders. They draft your quotes, replies and invoices inside your own accounts. You check everything before it goes out.</p>
-<div class="btn-row"><a class="btn btn-primary" href="#book-a-call">Book a free 15-minute call</a><a class="btn btn-ghost" href="#waiting-list">Join the waiting list</a></div>
+<div class="btn-row"><a class="btn btn-primary" href="#book-a-call">Book a 15-minute call</a><a class="btn btn-ghost" href="#waiting-list">Join the waiting list</a></div>
 <p class="small">This is a new service. We're starting with a small number of builders.</p></div>
 <div class="demo" role="group" aria-label="Example of a drafted reply"><p class="cap">Example, with a made-up enquiry</p>
 <div class="msg in"><b>New enquiry, 7:42pm</b>Hi, looking for a price to take down a wall between our kitchen and diner. Hoping to start in March. Priya</div>
@@ -472,7 +474,7 @@ def ai_page():
 <section class="section"><div class="wrap"><h2>Prices</h2><p class="lead">Start small. The audit fee comes off your setup if you go ahead.</p><div class="packs">{packs}</div><p class="note">Guide prices, confirmed in writing before we start. Software subscriptions are separate and paid by you to the provider.</p></div></section>
 <section class="section energy"><div class="wrap"><h2>The rules we work to</h2><div class="rules">{rules}</div></div></section>
 <section class="section"><div class="wrap split-even top">
-<div id="book-a-call"><h2>Book a free 15-minute call</h2><p>Tell us when suits you and we'll confirm the time.</p>{cal}
+<div id="book-a-call"><h2>Book a 15-minute call</h2><p>Tell us when suits you and we'll confirm the time.</p>{cal}
 {form_open("ai-call","AI setup: 15-minute call request")}<input type="hidden" name="form" value="AI setup call">
 {field("call-name","Your name",'type="text" autocomplete="name"',name="name")}{field("call-phone","Phone",'type="tel" autocomplete="tel"',name="phone")}{field("call-email","Email",'type="email" autocomplete="email"',name="email")}
 <div class="row">{field("call-trade","Your trade",'type="text" placeholder="e.g. Loft conversions"',name="trade")}{select("call-size","Size of business",size,"business_size")}</div>
@@ -488,7 +490,7 @@ def ai_page():
 <button class="btn btn-dark" type="submit">Join the waiting list</button></form></div>
 </div></section>
 <section class="section alt"><div class="wrap narrow"><h2>Questions builders ask</h2>{faq_html(AI_FAQ)}</div></section>'''
-    page(f'services/{c["slug"]}.html', c["title"], "AI assistants for sole traders and small builders, set up in your own accounts to draft quotes, replies and invoices. Book a free 15-minute call.", body, c["slug"])
+    page(f'services/{c["slug"]}.html', c["title"], "AI assistants for sole traders and small builders, set up in your own accounts to draft quotes, replies and invoices. Book a 15-minute call.", body, c["slug"])
 
 def audiences():
     page("for/index.html","Who we help","Tectora Projects services for homeowners, landlords and agents, builders and trades, and small businesses.",
@@ -496,7 +498,7 @@ def audiences():
     for x in AUDIENCES:
         g = "".join(f'<div class="sgroup"><div><h2>{E(t)}</h2></div><div class="srows">{"".join(map(service_row, sl))}</div></div>' for t, sl in x["groups"])
         start = {"homeowners":start_cards(["warmer-homes.html"]),"landlords-agents":start_cards(["landlord-epc-c.html"])}.get(x["slug"],"")
-        page(f'for/{x["slug"]}.html', x["h1"], x["line"], hero(x["h1"], x["line"], crumbs(("Who we help","for/index.html"),(x["title"],"")), '<div class="btn-row"><a class="btn btn-primary" href="{R}quote.html">Get a free quote</a><a class="btn btn-ghost" href="{R}services/index.html">See all services</a></div>') +
+        page(f'for/{x["slug"]}.html', x["h1"], x["line"], hero(x["h1"], x["line"], crumbs(("Who we help","for/index.html"),(x["title"],"")), '<div class="btn-row"><a class="btn btn-primary" href="{R}quote.html">Request a quote</a><a class="btn btn-ghost" href="{R}services/index.html">See all services</a></div>') +
              f'<section class="section"><div class="wrap">{start}{g}{ph("A short review or project from this type of client.")}</div></section>' + cta_band(), "for")
 
 def areas():
@@ -522,7 +524,7 @@ def areas():
 def quote_page():
     opts = "".join(f'<optgroup label="{E(c["title"])}">' + "".join(f'<option value="{E(i["name"])}">{E(i["name"])}</option>' for i in c["items"]) + '</optgroup>' for c in CATS)
     files = "".join(f'<input type="file" id="file{n}" name="file{n}" accept="image/*,.pdf" aria-label="File {n}">' for n in (1,2,3))
-    body = hero("Request a free quote","Tell us about your project. Photos and drawings help us give a more accurate price.",crumbs(("Quote",""))) + f'''
+    body = hero("Request a quote","Tell us about your project. Photos and drawings help us give a more accurate price.",crumbs(("Quote",""))) + f'''
 <section class="section"><div class="wrap quote-grid">
 {form_open("quote","New quote request - Tectora Projects website")}
 <div class="field"><label for="service">Service</label><select id="service" name="service" required><option value="">Choose a service</option>{opts}<option value="Something else">Something else, or not sure</option></select></div>
@@ -539,7 +541,7 @@ def quote_page():
 <aside><div class="card"><h3>Prefer to talk?</h3><p><a class="btn btn-dark wide" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a></p><p><a class="btn btn-line wide" href="https://wa.me/{SITE["wa"]}">WhatsApp us</a></p><p class="note">Or email <a href="mailto:{SITE["email"]}">{SITE["email"]}</a></p></div>
 <div class="card" style="margin-top:20px"><h3>What happens next</h3><ol class="plain"><li>We read your enquiry and look at any photos</li><li>We call or message with questions</li><li>We visit, or review it remotely</li><li>You get a written quote</li></ol></div></aside>
 </div></section>'''
-    page("quote.html","Request a quote","Request a free written quote for energy upgrades, design, CAD, estimating or project management.", body)
+    page("quote.html","Request a quote","Request a written quote for energy upgrades, design, CAD, estimating or project management.", body)
     for sent in ("thank-you.html", "message-sent.html"): page(sent,"Thank you","Your details have been sent.", hero("Thank you, we've got your details","We'll be in touch soon. If it's urgent, please call.") + f'<section class="section"><div class="wrap"><div class="btn-row"><a class="btn btn-dark" href="tel:{SITE["phone_intl"]}">Call {SITE["phone"]}</a><a class="btn btn-primary" href="{{R}}index.html">Back to home</a></div></div></section>')
 
 def about():
