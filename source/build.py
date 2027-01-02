@@ -344,7 +344,7 @@ def home():
 <section class="home-hero"><div class="wrap"><div class="txt">
 <h1>A warmer, less draughty home in London</h1>
 <p>Draught-proofing, loft insulation and whole-home energy plans, surveyed, priced in writing and finished properly. We also design extensions and manage building work.</p>
-<div class="btn-row"><a class="btn btn-light" href="{{R}}quote.html">Request a quote</a><a class="btn btn-ghost" href="{{R}}retrofit-check.html">Check your home in a minute</a></div>
+<div class="btn-row"><a class="btn btn-light" href="{{R}}quote.html">Request a quote</a><a class="btn btn-ghost" href="{{R}}retrofit-check.html">Try our energy check</a></div>
 <p class="small">Or call <a href="tel:{SITE["phone_intl"]}">{SITE["phone"]}</a>. West London based, working across London and beyond.</p></div>
 {photo("thermal-terrace","hero-pic",True)}</div></section>
 <section class="proof"><div class="wrap">{"".join(f"<div><b>{E(a)}</b><span>{E(b)}</span></div>" for a, b in proof)}</div></section>
