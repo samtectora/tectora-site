@@ -127,7 +127,7 @@ CATS = [
   ]),
  dict(slug="cad", title="CAD and drawing services", nav="CAD & drawings", icon="cad",
   short="Clear, accurate drawings for homes, rentals, shops and building jobs, from a new layout to a full set of plans.",
-  intro="Send us photos, measurements, a sketch or an old plan, and we'll turn it into a drawing you can use. The person drawing it has six years' experience on major infrastructure projects. You agree the price before we start.",
+  intro="Send us photos, measurements, a sketch or an old plan, and we'll turn it into a drawing you can use. Every drawing is prepared with more than ten years' experience in rail, tunnelling and infrastructure behind it. You agree the price before we start.",
   groups=[("Homes","For homeowners planning a change."),("Rentals and property sales","For landlords, agents and sellers."),("Shops, offices and other premises","For businesses fitting out or changing a space."),("Building jobs","For builders and trades who need drawings for a job."),("Plans, scans and files","Turn what you already have into something you can use.")],
   items=[
    S("house-layouts","New house layout","remote","£95–£150","Your home as it is now and one new layout, so you can see if an idea works before you spend money on it.",

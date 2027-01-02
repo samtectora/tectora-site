@@ -353,7 +353,7 @@ def home():
 <img class="house-panel" src="{{R}}assets/house.svg" alt="Section drawing of a house, with insulation, solar panels and a heat pump shown in green" width="398" height="300" loading="lazy"></div>
 <ol class="route">{st}</ol></div></section>
 <section class="section"><div class="wrap"><h2>Who we help</h2><div class="grid g4">{aud_cards()}</div></div></section>
-<section class="section alt"><div class="wrap split-even"><div><h2>One person responsible for your job</h2><p class="lead">Tectora Projects was founded by Sam Heanon, a CAD technician with an HNC in Civil Engineering and six years on rail and tunnelling infrastructure projects.</p><p>You deal with Sam from the first call to handover. You get straight answers, a written price before work starts and photos of the finished work.</p><p><a href="{{R}}about.html">More about us</a></p></div>{photo("rooftops")}</div></section>
+<section class="section alt"><div class="wrap split-even"><div><h2>One person responsible for your job</h2><p class="lead">Tectora Projects is led by Sam Heanon, who has a BEng in Civil Engineering and more than ten years' experience in rail, tunnelling and infrastructure.</p><p>You deal with Sam from the first call to handover. You get straight answers, a written price before work starts and photos of the finished work.</p><p><a href="{{R}}about.html">More about us</a></p></div>{photo("rooftops")}</div></section>
 <section class="section"><div class="wrap"><h2>Our other services</h2><div class="srows">{"".join(map(cat_row, others + [CAT["ai-for-builders"]]))}</div>{quiet_strip()}</div></section>
 <section class="section alt"><div class="wrap split-even"><div><h2>Based in West London, working UK-wide</h2><p class="lead">Surveys and on-site work cover the area outlined in red. Design, CAD, estimating, project paperwork and AI setup are done remotely, wherever you are.</p>
 <label for="pc-home">Check your postcode for on-site work</label>{postcode_box("pc-home")}<p style="margin-top:16px"><a href="{{R}}areas/index.html">See every area we cover</a></p></div>
@@ -550,13 +550,13 @@ def about():
     if show("insurer"): cred.append(("Insurance", val("insurer")))
     cred.append(("Waste", "Registered waste carrier" + (f', {val("waste_no")}' if show("waste_no") else "")))
     if show("ico_no"): cred.append(("Data protection", f'ICO registration {val("ico_no")}'))
-    cred.append(("Technical background", "HNC in Civil Engineering, and six years on rail and tunnelling infrastructure drawings"))
+    cred.append(("Background", "BEng in Civil Engineering, and more than ten years in rail, tunnelling and infrastructure"))
     if DRAFT: cred.append(("Energy qualifications", '<mark class="todo">[add the EPC, retrofit assessor and retrofit coordinator scheme names and numbers only once each one is held]</mark>'))
     body = hero("About Tectora Projects","We plan it properly, price it clearly and see it through to handover.",crumbs(("About",""))) + f'''
-<section class="section"><div class="wrap split-even"><div><h2>Technical drawing first, building second</h2>
-<p class="lead">Tectora Projects was founded by Sam Heanon, a CAD technician with an HNC in Civil Engineering and six years on rail and tunnelling infrastructure projects.</p>
-<p>That background means accurate drawings, realistic programmes and an eye for detail. Sam has also renovated a house first-hand, so understands what a project is like to live through.</p>
-<p>We bring energy upgrades, design and project management together, so you have one point of contact instead of juggling separate firms.</p>
+<section class="section"><div class="wrap split-even"><div><h2>An engineering background, applied to homes</h2>
+<p class="lead">Tectora Projects is led by Sam Heanon, who has a BEng in Civil Engineering and more than ten years' experience in rail, tunnelling and infrastructure.</p>
+<p>Alongside that work, Sam has managed residential projects and refurbishments in recent years. Your home gets the same discipline as a major project: accurate drawings, a realistic programme and work checked at every stage.</p>
+<p>We bring energy upgrades, design and project management together, so you have one point of contact from first survey to handover.</p>
 {ph("Sam to check this biography.")}</div><div>{ph("Professional photo of Sam.","ph-img")}{"" if DRAFT else '<img class="house-panel" src="{R}assets/house.svg" alt="Section drawing of a house with energy upgrades shown in green">'}</div></div></section>
 <section class="section alt"><div class="wrap"><h2>What you can expect</h2><div class="rules dark">
 <div><h3>Clear prices</h3><p>Written quotes that say what's included and what isn't.</p></div>
@@ -564,7 +564,7 @@ def about():
 <div><h3>Regular updates</h3><p>A weekly photo report while your project is on site.</p></div>
 <div><h3>Paperwork done properly</h3><p>Drawings, certificates and warranties in one pack at the end.</p></div></div></div></section>
 <section class="section"><div class="wrap narrow"><h2>Company details</h2><table class="table stack"><tbody>{"".join(f"<tr><td><b>{a}</b></td><td>{b}</td></tr>" for a, b in cred)}</tbody></table></div></section>{cta_band()}'''
-    page("about.html","About us","Tectora Projects was founded by CAD technician Sam Heanon to bring energy upgrades, building design and project management together.", body, "about")
+    page("about.html","About us","Tectora Projects is led by Sam Heanon, BEng Civil Engineering, with more than ten years in infrastructure. Energy upgrades, building design and project management.", body, "about")
 
 def plain_table(head, rows, total=False):
     return '<div class="table-wrap"><table class="table"><thead><tr>' + "".join(f'<th scope="col">{E(h)}</th>' for h in head) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in row) + "</tr>" for row in rows) + "</tbody></table></div>"
